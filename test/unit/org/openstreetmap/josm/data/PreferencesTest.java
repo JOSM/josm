@@ -2,7 +2,9 @@
 package org.openstreetmap.josm.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -55,8 +57,47 @@ class PreferencesTest {
             "  <tag key='oauth.access-token.secret' value='an-old-secret'/>%n" +
             "  <tag key='osm-server.url' value='http://fake.xxx/api'/>%n" +
             "</preferences>%n").getBytes(StandardCharsets.UTF_8));
+        final Preferences preferences = new Preferences(directories(dir));
+        preferences.load();
+
+        assertNull(preferences.get("oauth.access-token.key", null));
+        assertNull(preferences.get("oauth.access-token.secret", null));
+        assertEquals("http://fake.xxx/api", preferences.get("osm-server.url", null));
+    }
+
+    /**
+     * The cache file for default preferences is saved, and a valid one is backed up before it is replaced.
+     * <p>
+     * Non-regression test: since r19179 (#23802) the saved file was validated as a normal preferences file, which
+     * failed on its {@code preferences-defaults} root element, so it was left as {@code default_preferences.xml_tmp}.
+     * @param dir a temporary directory for the preferences files
+     * @throws IOException if the preferences file cannot be written or read
+     * @throws SAXException if the preferences file is not valid
+     * @throws XMLStreamException if the preferences file cannot be parsed
+     */
+    @Test
+    void testSaveDefaults(@TempDir Path dir) throws IOException, SAXException, XMLStreamException {
+        final Preferences preferences = new Preferences(directories(dir));
+        preferences.initSuccessful = true;
+        assertEquals("a default", preferences.get("test.default", "a default"));
+        preferences.saveDefaults();
+
+        final File defaults = preferences.getDefaultsCacheFile();
+        assertTrue(defaults.isFile(), "the defaults cache file was not saved");
+        assertFalse(new File(defaults + "_tmp").exists(), "the defaults cache file was left as temporary file");
+
+        final Preferences reloaded = new Preferences(directories(dir));
+        reloaded.loadDefaults();
+        assertEquals("a default", reloaded.getAllDefaults().get("test.default").getValue());
+
+        // the next save backs up the valid file
+        preferences.saveDefaults();
+        assertTrue(new File(defaults + "_backup").isFile(), "the defaults cache file was not backed up");
+    }
+
+    private static IBaseDirectories directories(Path dir) {
         final File directory = dir.toFile();
-        final Preferences preferences = new Preferences(new IBaseDirectories() {
+        return new IBaseDirectories() {
             @Override
             public File getPreferencesDirectory(boolean createIfMissing) {
                 return directory;
@@ -71,11 +112,6 @@ class PreferencesTest {
             public File getCacheDirectory(boolean createIfMissing) {
                 return directory;
             }
-        });
-        preferences.load();
-
-        assertNull(preferences.get("oauth.access-token.key", null));
-        assertNull(preferences.get("oauth.access-token.secret", null));
-        assertEquals("http://fake.xxx/api", preferences.get("osm-server.url", null));
+        };
     }
 }

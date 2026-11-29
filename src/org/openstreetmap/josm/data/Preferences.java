@@ -387,7 +387,7 @@ public class Preferences extends AbstractPreferences {
 
         // Backup old preferences if there are old preferences
         if (initSuccessful && prefFile.exists() && prefFile.length() > 0) {
-            checkFileValidity(prefFile, f -> Utils.copyFile(f, backupFile));
+            checkFileValidity(prefFile, defaults, f -> Utils.copyFile(f, backupFile));
         }
 
         try (PreferencesWriter writer = new PreferencesWriter(
@@ -399,7 +399,7 @@ public class Preferences extends AbstractPreferences {
 
         File tmpFile = new File(prefFile + "_tmp");
         // Only replace the pref file if the _tmp file is valid
-        checkFileValidity(tmpFile, f -> Files.move(f.toPath(), prefFile.toPath(), StandardCopyOption.REPLACE_EXISTING));
+        checkFileValidity(tmpFile, defaults, f -> Files.move(f.toPath(), prefFile.toPath(), StandardCopyOption.REPLACE_EXISTING));
 
         setCorrectPermissions(prefFile);
         setCorrectPermissions(backupFile);
@@ -408,15 +408,16 @@ public class Preferences extends AbstractPreferences {
     /**
      * Ensure that a preferences file is "ok" before copying/moving it over another preferences file
      * @param file The file to check
+     * @param defaults {@code true} if the file is the cache file for default preferences
      * @param consumer The consumer that will perform the copy/move action
      * @throws IOException If there is an issue reading/writing the file
      */
-    private static void checkFileValidity(File file, ThrowingConsumer<File, IOException> consumer) throws IOException {
+    private static void checkFileValidity(File file, boolean defaults, ThrowingConsumer<File, IOException> consumer) throws IOException {
         try {
             // But don't back up if the current preferences are invalid.
             // The validations are expensive (~2/3 CPU, ~1/3 memory), but this isn't a "hot" method
             PreferencesReader.validateXML(file);
-            PreferencesReader reader = new PreferencesReader(file, false);
+            PreferencesReader reader = new PreferencesReader(file, defaults);
             reader.parse();
             consumer.accept(file);
         } catch (SAXException | XMLStreamException e) {
