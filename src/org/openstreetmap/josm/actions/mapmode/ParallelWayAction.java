@@ -150,7 +150,7 @@ public class ParallelWayAction extends MapMode implements ModifierExListener {
     private final ParallelWayLayer temporaryLayer = new ParallelWayLayer();
 
     /** #25012: a drag cannot continue once JOSM loses the focus, as the mouse release may go to another window */
-    private final WindowFocusListener focusListener = new WindowAdapter() {
+    private transient final WindowFocusListener focusListener = new WindowAdapter() {
         @Override
         public void windowLostFocus(WindowEvent e) {
             cancelDrag();
