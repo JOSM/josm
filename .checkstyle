@@ -1,23 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<fileset-config file-format-version="1.2.0" simple-config="false" sync-formatter="false">
+<fileset-config file-format-version="1.2.0" simple-config="true" sync-formatter="false">
   <local-check-config name="JOSM" location="tools/checkstyle/josm_checks.xml" type="project" description="">
     <additional-data name="protect-config-file" value="false"/>
   </local-check-config>
-  <local-check-config name="maven-checkstyle-plugin validate" location="file:/C:/josm/core/tools/checkstyle/josm_checks.xml" type="remote" description="maven-checkstyle-plugin configuration validate">
-    <property name="checkstyle.header.file" value="D:\eclipse_workspace_new\.metadata\.plugins\org.eclipse.core.resources\.projects\josm\com.basistech.m2e.code.quality.checkstyleConfigurator\checkstyle-header-validate.txt"/>
-    <property name="checkstyle.cache.file" value="${project_loc}/target/checkstyle-cachefile"/>
-  </local-check-config>
-  <fileset name="java-sources-validate" enabled="true" check-config-name="maven-checkstyle-plugin validate" local="true">
-    <file-match-pattern match-pattern="^test/unit/.*\.java" include-pattern="true"/>
-    <file-match-pattern match-pattern="^src/.*\.java" include-pattern="true"/>
-    <file-match-pattern match-pattern="^test/unit.*module-info\.java" include-pattern="false"/>
-    <file-match-pattern match-pattern="^test/unit.*org/openstreetmap/josm/gui/mappaint/mapcss/parsergen/.*\.java" include-pattern="false"/>
-    <file-match-pattern match-pattern="^src.*module-info\.java" include-pattern="false"/>
-    <file-match-pattern match-pattern="^src.*org/openstreetmap/josm/gui/mappaint/mapcss/parsergen/.*\.java" include-pattern="false"/>
-    <file-match-pattern match-pattern="^resources/.*\.properties" include-pattern="true"/>
-    <file-match-pattern match-pattern="^.*\.properties" include-pattern="true"/>
-    <file-match-pattern match-pattern="^test/data/.*\.properties" include-pattern="true"/>
+  <fileset name="all" enabled="true" check-config-name="JOSM" local="true">
+    <file-match-pattern match-pattern="." include-pattern="true"/>
   </fileset>
   <filter name="DerivedFiles" enabled="true"/>
   <filter name="FilesFromPackage" enabled="true">
