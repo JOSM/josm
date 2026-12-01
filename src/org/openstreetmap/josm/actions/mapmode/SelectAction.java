@@ -151,6 +151,8 @@ public class SelectAction extends MapMode implements ModifierExListener, KeyPres
     private boolean cancelDrawMode;
     private boolean drawTargetHighlight;
     private boolean didMouseDrag;
+    private boolean selectionInProgress;
+
     /**
      * The component this SelectAction is associated with.
      */
@@ -279,6 +281,12 @@ public class SelectAction extends MapMode implements ModifierExListener, KeyPres
 
         updateKeyModifiersEx(modifiers);
         determineMapMode(c.isPresent());
+
+        // fix #25146: don't draw selection rectangle when not in selection mode
+        if (selectionInProgress && mode != Mode.SELECT) {
+            selectionInProgress = false;
+            selectionManager.unregister(mv);
+        }
 
         virtualManager.clear();
         if (mode == Mode.MOVE && !dragInProgress() && virtualManager.activateVirtualNodeNearPoint(e.getPoint())) {
@@ -471,6 +479,7 @@ public class SelectAction extends MapMode implements ModifierExListener, KeyPres
                 // start working with rectangle or lasso
                 selectionManager.register(mv, lassoMode);
                 selectionManager.mousePressed(e);
+                selectionInProgress = true;
                 break;
             }
         }
