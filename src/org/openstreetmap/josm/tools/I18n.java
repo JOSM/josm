@@ -167,11 +167,12 @@ public final class I18n {
     private static final String HANT = "hant";
     private static final String HANS = "hans";
     private static final String BOPOMOFO = "bopo";
+    private static final String CYRILLIC = "cyrl";
 
     // Matches ISO-639 two and three letters language codes + scripts
     private static final Pattern LANGUAGE_NAMES = Pattern.compile(
             "name:(\\p{Lower}{2,3})(?:[-_](?i:(" + String.join("|", HIRAGANA, KATAKANA,
-            LATIN, PINYIN, LATINPINYIN, ROMAJI, HANI, HANS, HANT, BOPOMOFO) + ")))?");
+            LATIN, PINYIN, LATINPINYIN, ROMAJI, HANI, HANS, HANT, BOPOMOFO, CYRILLIC) + ")))?");
 
     private static String format(String text, Object... objects) {
         if (objects.length == 0 && !text.contains("'")) {
@@ -754,6 +755,8 @@ public final class I18n {
                     return /* I18n: Mandarin Phonetic Symbols/Zhuyin */ tr("Bopomofo");
                 case ROMAJI:
                     return /* I18n: a Japanese syllabary (latin script) */  tr("Rōmaji");
+                case CYRILLIC:
+                    return /* I18n: a Cyrillic syllabary */  tr("Cyrillic");
                 default:
                     Logging.warn("Unsupported script: {0}", script);
             }
@@ -772,6 +775,10 @@ public final class I18n {
         if (m.matches()) {
             String code = m.group(1);
             String label = new Locale(code).getDisplayLanguage();
+            // Not yet included in language list (2026-12)
+            if ("cnr".equals(label)) {
+                label = tr("Montenegrin");
+            }
             boolean knownNameKey = !code.equals(label);
             String script = getLocalizedScript(m.group(2));
             if (script != null) {

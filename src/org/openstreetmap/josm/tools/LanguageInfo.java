@@ -141,11 +141,7 @@ public final class LanguageInfo {
     public static String getJOSMLocaleCode(Locale locale) {
         if (locale == null) return "en";
         for (String full : getLanguageCodes(locale)) {
-            if ("iw_IL".equals(full))
-                return "he";
-            else if ("in".equals(full))
-                return "id";
-            else if (I18n.hasCode(full)) // catch all non-single codes
+            if (I18n.hasCode(full)) // catch all non-single codes
                 return full;
         }
 
