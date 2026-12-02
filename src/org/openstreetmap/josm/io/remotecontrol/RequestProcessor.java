@@ -196,18 +196,12 @@ public class RequestProcessor extends Thread {
      */
     @Override
     public void run() {
-        // The locks ensure that we process the instructions in the order in which they came.
-        // This is mostly important when the caller is attempting to create a new layer and add multiple download
-        // instructions for that layer. See #23821 for additional details.
-        ORDER_LOCK.lock();
         try (request;
              Writer out = new OutputStreamWriter(new BufferedOutputStream(request.getOutputStream()), RESPONSE_CHARSET);
             BufferedReader in = new BufferedReader(new InputStreamReader(request.getInputStream(), StandardCharsets.US_ASCII))) {
             realRun(in, out, request);
         } catch (IOException ioe) {
             Logging.debug(Logging.getErrorMessage(ioe));
-        } finally {
-            ORDER_LOCK.unlock();
         }
     }
 
@@ -250,7 +244,17 @@ public class RequestProcessor extends Thread {
 
             final Map<String, String> headers = parseHeaders(in);
             final String sender = parseSender(headers, request);
-            callHandler(url, command, out, sender);
+            // The lock ensures that we process the instructions in the order in which they came.
+            // This is mostly important when the caller is attempting to create a new layer and add multiple download
+            // instructions for that layer. See #23821 for additional details.
+            // It must only be taken once the request has been read. Otherwise a client that opens a connection without
+            // sending anything (e.g. a browser preconnect) blocks every other remote control request until it gives up.
+            ORDER_LOCK.lock();
+            try {
+                callHandler(url, command, out, sender);
+            } finally {
+                ORDER_LOCK.unlock();
+            }
         } catch (ReflectiveOperationException e) {
             Logging.error(e);
             try {
