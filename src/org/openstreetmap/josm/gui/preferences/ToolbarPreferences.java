@@ -1094,7 +1094,7 @@ public class ToolbarPreferences implements PreferenceSettingFactory, TaggingPres
     }
 
     private static final String[] deftoolbar = {"open", "save", "download", "upload", "|",
-    "undo", "redo", "|", "dialogs/search", "preference", "|", "splitway", "combineway",
+    "undo", "redo", "|", "dialogs/search", "preference", "|", "mapmode/splitway", "combineway",
     "wayflip", "|", "imagery-offset", "|", "tagginggroup_Highways/Streets",
     "tagginggroup_Highways/Ways", "tagginggroup_Highways/Waypoints",
     "tagginggroup_Highways/Barriers", "|", "tagginggroup_Transport/Car",
