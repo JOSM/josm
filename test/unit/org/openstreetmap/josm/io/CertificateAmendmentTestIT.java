@@ -53,8 +53,10 @@ class CertificateAmendmentTestIT {
      */
     @Test
     void testLetsEncrypt() throws IOException {
-        // signed by letsencrypt's own ISRG root
-        connect("https://valid-isrgrootx1.letsencrypt.org", true);
+        // signed by letsencrypt's own ISRG X1 root
+        connect("https://valid.x1.test-certs.letsencrypt.org", true);
+        // signed by letsencrypt's own ISRG X2 root
+        connect("https://valid.x2.test-certs.letsencrypt.org", true);
         // signed by letsencrypt's cross-sign CA
         connect("https://letsencrypt.org", true);
         // signed by letsencrypt's cross-sign CA, requires SNI
