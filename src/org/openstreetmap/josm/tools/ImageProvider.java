@@ -62,7 +62,6 @@ import javax.imageio.ImageReader;
 import javax.imageio.metadata.IIOMetadata;
 import javax.imageio.stream.ImageInputStream;
 import javax.swing.ImageIcon;
-import javax.xml.parsers.ParserConfigurationException;
 
 import org.openstreetmap.josm.data.Preferences;
 import org.openstreetmap.josm.data.osm.OsmPrimitive;
@@ -72,11 +71,6 @@ import org.openstreetmap.josm.spi.preferences.Config;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.xml.sax.Attributes;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
-import org.xml.sax.XMLReader;
-import org.xml.sax.helpers.DefaultHandler;
 
 import com.github.weisj.jsvg.SVGDocument;
 import com.github.weisj.jsvg.parser.DocumentLimits;
@@ -1269,6 +1263,9 @@ public class ImageProvider {
         return null;
     }
 
+    private static final Pattern FULL_IMAGE_SRC = Pattern.compile(
+            "class=\"fullMedia\"><bdi dir=\"ltr\"><a href=\"([^\"]+)\"", Pattern.CASE_INSENSITIVE);
+
     /**
      * Reads the wiki page on a certain file in html format in order to find the real image URL.
      *
@@ -1277,35 +1274,26 @@ public class ImageProvider {
      * @return image URL for a Wiki image or null in case of error
      */
     private static String getImgUrlFromWikiInfoPage(final String base, final String fn) {
-        try {
-            final XMLReader parser = XmlUtils.newSafeSAXParser().getXMLReader();
-            parser.setContentHandler(new DefaultHandler() {
-                @Override
-                public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
-                    if ("img".equalsIgnoreCase(localName)) {
-                        String val = atts.getValue("src");
-                        if (val.endsWith(fn))
-                            throw new SAXReturnException(val);  // parsing done, quit early
-                    }
-                }
-            });
+        final File destDir = new File(Config.getDirs().getUserDataDirectory(true), "images");
+        try (CachedFile cf = new CachedFile(base + fn).setDestDir(destDir.getPath());
+            InputStream is = cf.getInputStream()) {
 
-            parser.setEntityResolver((publicId, systemId) -> new InputSource(new ByteArrayInputStream(new byte[0])));
-
-            try (CachedFile cf = new CachedFile(base + fn).setDestDir(
-                        new File(Config.getDirs().getUserDataDirectory(true), "images").getPath());
-                 InputStream is = cf.getInputStream()) {
-                parser.parse(new InputSource(is));
+            String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+            Matcher m = FULL_IMAGE_SRC.matcher(html);
+            if (!m.find()) {
+                Logging.warn("Parsing " + base + fn + " failed: fullMedia link not found.");
+                return null;
             }
-        } catch (SAXReturnException e) {
-            Logging.trace(e);
-            return e.getResult();
-        } catch (IOException | SAXException | ParserConfigurationException e) {
+            String url = m.group(1).replace("&amp;", "&");
+            if (url.startsWith("/")) {
+                URI baseUri = URI.create(base);
+                url = baseUri.resolve(url).toString();
+            }
+            return url;
+        } catch (IOException | IllegalArgumentException e) {
             Logging.warn("Parsing " + base + fn + " failed:\n" + e);
             return null;
         }
-        Logging.warn("Parsing " + base + fn + " failed: Unexpected content.");
-        return null;
     }
 
     /**
