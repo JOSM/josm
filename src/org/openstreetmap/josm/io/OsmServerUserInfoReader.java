@@ -133,7 +133,7 @@ public class OsmServerUserInfoReader extends OsmServerReader {
             if (xmlNode != null) {
                 v = getAttribute(xmlNode, "unread");
                 if (v == null)
-                    throw new XmlParsingException(tr("Missing attribute ''{0}'' on XML tag ''{1}''.", "unread", "received"));
+                    throw new XmlParsingException(tr("Missing attribute ''{0}'' on XML tag ''{1}''.", "unread", "notifications"));
                 try {
                     userInfo.setUnreadNotifications(Integer.parseInt(v));
                 } catch (NumberFormatException e) {
