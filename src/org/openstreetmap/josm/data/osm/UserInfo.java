@@ -27,6 +27,8 @@ public class UserInfo {
     private List<String> languages;
     /** the number of unread messages */
     private int unreadMessages;
+    /** the number of unread notifications */
+    private int unreadNotifications;
 
     /**
      * Constructs a new {@code UserInfo}.
@@ -164,4 +166,23 @@ public class UserInfo {
     public final void setUnreadMessages(int unreadMessages) {
         this.unreadMessages = unreadMessages;
     }
+
+    /**
+     * Sets the number of unread notifications
+     * @param unreadNotifications the number of unread notifications
+     * @since 19732
+     */
+    public final void setUnreadNotifications(int unreadNotifications) {
+        this.unreadNotifications = unreadNotifications;
+    }
+
+    /**
+     * Replies the number of unread notifications
+     * @return the number of unread notifications
+     * @since 19732
+     */
+    public final int getUnreadNotifications() {
+        return unreadNotifications;
+    }
+
 }

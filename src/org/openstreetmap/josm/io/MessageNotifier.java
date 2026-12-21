@@ -25,7 +25,7 @@ import org.openstreetmap.josm.tools.Logging;
 import org.openstreetmap.josm.tools.Utils;
 
 /**
- * Notifies user periodically of new received (unread) messages
+ * Notifies user periodically of new received (unread) messages and notifications
  * @since 6349
  */
 public final class MessageNotifier {
@@ -71,7 +71,8 @@ public final class MessageNotifier {
 
     private static final class Worker implements Runnable {
 
-        private int lastUnreadCount;
+        private int lastUnreadMessagesCount;
+        private int lastUnreadNotificationsCount;
         private long lastTimeInMillis;
 
         @Override
@@ -83,10 +84,13 @@ public final class MessageNotifier {
                     lastTimeInMillis = currentTime;
                     final UserInfo userInfo = new OsmServerUserInfoReader().fetchUserInfo(NullProgressMonitor.INSTANCE,
                             tr("get number of unread messages"));
-                    final int unread = userInfo.getUnreadMessages();
-                    if (unread > 0 && unread != lastUnreadCount) {
+                    final int unreadMessages = userInfo.getUnreadMessages();
+                    final int unreadNotifications = userInfo.getUnreadNotifications();
+                    if (unreadMessages > 0 && unreadMessages != lastUnreadMessagesCount
+                            || unreadNotifications > 0 && unreadNotifications != lastUnreadNotificationsCount) {
                         callback.notifyNewMessages(userInfo);
-                        lastUnreadCount = unread;
+                        lastUnreadMessagesCount = unreadMessages;
+                        lastUnreadNotificationsCount = unreadNotifications;
                     }
                 }
             } catch (OsmApiException e) {

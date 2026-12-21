@@ -128,6 +128,19 @@ public class OsmServerUserInfoReader extends OsmServerReader {
                             tr("Illegal value for attribute ''{0}'' on XML tag ''{1}''. Got {2}.", "unread", "received", v), e);
                 }
             }
+            // -- notifications
+            xmlNode = (Node) xpath.compile("/osm/user[1]/notifications").evaluate(document, XPathConstants.NODE);
+            if (xmlNode != null) {
+                v = getAttribute(xmlNode, "unread");
+                if (v == null)
+                    throw new XmlParsingException(tr("Missing attribute ''{0}'' on XML tag ''{1}''.", "unread", "received"));
+                try {
+                    userInfo.setUnreadNotifications(Integer.parseInt(v));
+                } catch (NumberFormatException e) {
+                    throw new XmlParsingException(
+                            tr("Illegal value for attribute ''{0}'' on XML tag ''{1}''. Got {2}.", "unread", "notifications", v), e);
+                }
+            }
 
             return userInfo;
         } catch (XPathException | UncheckedParseException | DateTimeException e) {

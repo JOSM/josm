@@ -1538,7 +1538,13 @@ public class MainApplication {
                     GBC.eol());
             panel.add(new UrlLabel(Config.getUrls().getBaseUserUrl() + '/' + userInfo.getDisplayName() + "/inbox",
                     tr("Click here to see your inbox.")), GBC.eol());
+            panel.add(new JLabel(trn("You have {0} unread notification.", "You have {0} unread notifications.",
+                    userInfo.getUnreadNotifications(), userInfo.getUnreadNotifications())),
+                    GBC.eol());
+            panel.add(new UrlLabel(Config.getUrls().getBaseBrowseUrl() + "/notifications",
+                    tr("Click here to see your notifications.")), GBC.eol());
             panel.setOpaque(false);
+
             new Notification().setContent(panel)
                 .setIcon(JOptionPane.INFORMATION_MESSAGE)
                 .setDuration(Notification.TIME_LONG)
