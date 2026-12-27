@@ -222,14 +222,15 @@ public final class JCSCacheManager {
      */
     public static void shutdown() {
         try {
-            if (cacheDirLock != null)
-                cacheDirLock.release();
-            if (cacheDirChannel != null)
-                cacheDirChannel.close();
-        } catch (IOException e) {
-            Logging.error(e);
+            JCS.shutdown();  // finishes pending writes and saves the index files, so the cache directory must still be locked
+        } finally {
+            try {
+                if (cacheDirChannel != null)
+                    cacheDirChannel.close();    // also releases cacheDirLock
+            } catch (IOException e) {
+                Logging.error(e);
+            }
         }
-        JCS.shutdown();
     }
 
     private static IDiskCacheAttributes getDiskCacheAttributes(int maxDiskObjects, String cachePath, String cacheName) {

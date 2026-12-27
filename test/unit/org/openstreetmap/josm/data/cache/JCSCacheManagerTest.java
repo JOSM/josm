@@ -2,17 +2,31 @@
 package org.openstreetmap.josm.data.cache;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.reflect.Proxy;
+import java.nio.channels.FileChannel;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.logging.Logger;
 
 import org.apache.commons.jcs3.access.CacheAccess;
+import org.apache.commons.jcs3.auxiliary.AuxiliaryCache;
 import org.apache.commons.jcs3.auxiliary.disk.block.BlockDiskCacheAttributes;
+import org.apache.commons.jcs3.engine.CacheStatus;
+import org.apache.commons.jcs3.engine.behavior.ICacheType.CacheType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
+import org.openstreetmap.josm.TestUtils;
 import org.openstreetmap.josm.testutils.annotations.BasicPreferences;
+import org.openstreetmap.josm.tools.Logging;
 
 import net.trajano.commons.testing.UtilityClassTestUtil;
 
@@ -61,5 +75,59 @@ class JCSCacheManagerTest {
                     ((BlockDiskCacheAttributes) cache.getCacheControl().getAuxCacheList().get(0).getAuxiliaryCacheAttributes()).getMaxKeySize(),
                     "BlockDiskCache use file size to calculate its size");
         }
+    }
+
+    /**
+     * Shutdown is called by the cache settings when cache files are removed and again when JOSM exits.
+     */
+    @Test
+    void testShutdownTwice() {
+        JCSCacheManager.getCache("testShutdownTwice");
+        Logging.clearLastErrorAndWarnings();
+        JCSCacheManager.shutdown();
+        JCSCacheManager.shutdown();
+        assertEquals(Collections.emptyList(), Logging.getLastErrorAndWarnings());
+    }
+
+    /**
+     * The cache directory must stay locked until the disk caches have written their files.
+     * @param tempDir directory of the lock file
+     * @throws IOException if any I/O error occurs
+     * @throws ReflectiveOperationException if an error occurs
+     */
+    @Test
+    void testShutdownKeepsLockUntilCachesAreDisposed(@TempDir Path tempDir) throws IOException, ReflectiveOperationException {
+        Object originalChannel = TestUtils.getPrivateStaticField(JCSCacheManager.class, "cacheDirChannel");
+        try (FileChannel channel = FileChannel.open(tempDir.resolve(".lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE)) {
+            TestUtils.setPrivateStaticField(JCSCacheManager.class, "cacheDirChannel", channel);
+            List<Boolean> lockedOnDispose = new ArrayList<>();
+            CacheAccess<Object, Object> cache = JCSCacheManager.getCache("testShutdownKeepsLock");
+            cache.getCacheControl().setAuxCaches(Collections.singletonList(newDiskCache(() -> lockedOnDispose.add(channel.isOpen()))));
+
+            JCSCacheManager.shutdown();
+
+            assertEquals(Collections.singletonList(true), lockedOnDispose);
+            assertFalse(channel.isOpen());
+        } finally {
+            TestUtils.setPrivateStaticField(JCSCacheManager.class, "cacheDirChannel", originalChannel);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static AuxiliaryCache<Object, Object> newDiskCache(Runnable onDispose) {
+        return (AuxiliaryCache<Object, Object>) Proxy.newProxyInstance(JCSCacheManagerTest.class.getClassLoader(),
+                new Class<?>[]{AuxiliaryCache.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getStatus":
+                            return CacheStatus.ALIVE;
+                        case "getCacheType":
+                            return CacheType.DISK_CACHE;
+                        case "dispose":
+                            onDispose.run();
+                            return null;
+                        default:
+                            return null;
+                    }
+                });
     }
 }
