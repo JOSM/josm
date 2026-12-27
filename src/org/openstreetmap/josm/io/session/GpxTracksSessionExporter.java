@@ -3,6 +3,7 @@ package org.openstreetmap.josm.io.session;
 
 import static org.openstreetmap.josm.tools.I18n.tr;
 
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -81,7 +82,7 @@ public class GpxTracksSessionExporter extends GenericSessionExporter<GpxLayer> {
     // The new closable resources in this method will close the input OutputStream
     @SuppressWarnings("squid:S2095")
     protected void addDataFile(OutputStream out) {
-        Writer writer = new OutputStreamWriter(out, StandardCharsets.UTF_8);
+        Writer writer = new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8));
         GpxWriter w = new GpxWriter(new PrintWriter(writer));
         if (metaTime != null) {
             w.setMetaTime(metaTime);
