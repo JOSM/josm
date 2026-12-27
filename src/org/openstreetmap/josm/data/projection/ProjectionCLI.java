@@ -20,6 +20,7 @@ import org.openstreetmap.josm.data.coor.EastNorth;
 import org.openstreetmap.josm.data.coor.LatLon;
 import org.openstreetmap.josm.data.coor.conversion.LatLonParser;
 import org.openstreetmap.josm.spi.lifecycle.Lifecycle;
+import org.openstreetmap.josm.tools.I18n;
 import org.openstreetmap.josm.tools.OptionParser;
 
 /**
@@ -45,6 +46,9 @@ public class ProjectionCLI implements CLIModule {
         List<String> positionalArguments = new OptionParser("JOSM projection")
             .addFlagParameter("help", ProjectionCLI::showHelp)
             .addShortAlias("help", "h")
+            .addArgumentParameter("language", OptionParser.OptionCount.OPTIONAL, I18n::set)
+            .addShortAlias("language", "l")
+            .setPriorityOption("language")
             .addFlagParameter("inverse", () -> argInverse = true)
             .addShortAlias("inverse", "I")
             .addFlagParameter("switch-input", () -> argSwitchInput = true)
@@ -96,10 +100,11 @@ public class ProjectionCLI implements CLIModule {
                 tr("Description")+":\n"+
                 tr("Converts coordinates from one coordinate reference system to another.")+"\n\n"+
                 tr("Options")+":\n"+
-                "\t--help|-h         "+tr("Show this help")+"\n"+
-                "\t-I                "+tr("Switch input and output crs")+"\n"+
-                "\t-r                "+tr("Switch order of input coordinates (east/north, lon/lat)")+"\n"+
-                "\t-s                "+tr("Switch order of output coordinates (east/north, lon/lat)")+"\n\n"+
+                "\t--help|-h             "+tr("Show this help")+"\n"+
+                "\t--language|-l <lang>  "+tr("Set the language")+"\n"+
+                "\t-I                    "+tr("Switch input and output crs")+"\n"+
+                "\t-r                    "+tr("Switch order of input coordinates (east/north, lon/lat)")+"\n"+
+                "\t-s                    "+tr("Switch order of output coordinates (east/north, lon/lat)")+"\n\n"+
                 tr("<crs>")+":\n"+
                 tr("The format for input and output coordinate reference system"
                         + " is similar to that of the PROJ.4 software.")+"\n\n"+

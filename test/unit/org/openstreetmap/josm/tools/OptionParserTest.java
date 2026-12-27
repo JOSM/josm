@@ -400,6 +400,38 @@ class OptionParserTest {
                 "Define the long definition first before creating a short definition for it.", e.getMessage());
     }
 
+    @Test
+    void testPriorityOptionIsHandledFirst() {
+        List<String> handled = new ArrayList<>();
+        new OptionParser("test")
+                .addFlagParameter("help", () -> handled.add("help"))
+                .addArgumentParameter("language", OptionCount.OPTIONAL, arg -> handled.add("language=" + arg))
+                .addShortAlias("language", "l")
+                .setPriorityOption("language")
+                .parseOptions(Arrays.asList("--help", "-l", "en"));
+        assertEquals(Arrays.asList("language=en", "help"), handled);
+    }
+
+    @Test
+    void testPriorityOptionKeepsOrderOfOtherOptions() {
+        List<String> handled = new ArrayList<>();
+        new OptionParser("test")
+                .addArgumentParameter("input", OptionCount.MULTIPLE, arg -> handled.add("input=" + arg))
+                .addArgumentParameter("output", OptionCount.MULTIPLE, arg -> handled.add("output=" + arg))
+                .addArgumentParameter("language", OptionCount.OPTIONAL, arg -> handled.add("language=" + arg))
+                .setPriorityOption("language")
+                .parseOptions(Arrays.asList("--input=a", "--output=b", "--language=en", "--input=c"));
+        assertEquals(Arrays.asList("language=en", "input=a", "output=b", "input=c"), handled);
+    }
+
+    @Test
+    void testPriorityOptionNeedsToBeDefined() {
+        Exception e = assertThrows(IllegalArgumentException.class, () ->
+                new OptionParser("test").setPriorityOption("language"));
+        assertEquals("No definition for language was defined. " +
+                "Define the option first before marking it as priority option.", e.getMessage());
+    }
+
     private void nop() {
         // nop
     }

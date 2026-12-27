@@ -3,11 +3,14 @@ package org.openstreetmap.josm.tools;
 
 import static org.openstreetmap.josm.tools.I18n.tr;
 
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -22,6 +25,7 @@ import java.util.stream.Collectors;
 public class OptionParser {
 
     private final HashMap<String, AvailableOption> availableOptions = new HashMap<>();
+    private final Set<AvailableOption> priorityOptions = new HashSet<>();
     private final String program;
 
     /**
@@ -107,6 +111,26 @@ public class OptionParser {
     }
 
     /**
+     * Marks an already registered option as a priority option, i.e. its handler is called before the handlers of all
+     * other options, no matter at which position the option appears on the command line.
+     * <p>
+     * This is meant for options that change the way the other options behave, like {@code --language}, which sets the
+     * locale used for the messages the other handlers print.
+     * @param optionName The long option, which needs to be registered already.
+     * @return this {@link OptionParser}
+     * @since xxx
+     */
+    public OptionParser setPriorityOption(String optionName) {
+        AvailableOption definition = availableOptions.get("--" + optionName);
+        if (definition == null) {
+            throw new IllegalArgumentException("No definition for " + optionName
+                    + " was defined. Define the option first before marking it as priority option.");
+        }
+        priorityOptions.add(definition);
+        return this;
+    }
+
+    /**
      * Same as {@link #parseOptions(List)}, but exits if option parsing fails.
      * @param arguments The options
      * @return The remaining program arguments that are no options.
@@ -127,7 +151,8 @@ public class OptionParser {
      * <p>
      * It first checks if all required options are present, if all options are known and validates the option count.
      * <p>
-     * Then, all option handlers are called in the order in which the options are encountered.
+     * Then, all option handlers are called in the order in which the options are encountered, except for the ones
+     * marked with {@link #setPriorityOption(String)}, which are handled first.
      * @param arguments Program arguments
      * @return The remaining program arguments that are no options.
      * @throws OptionParseException The error to display if option parsing failed.
@@ -191,6 +216,9 @@ public class OptionParser {
                 throw new OptionParseException(tr("{0}: option ''{1}'' may not appear multiple times", program, optionName));
             }
         });
+
+        // Priority options (e.g. --language) have to take effect before any other handler produces output.
+        options.sort(Comparator.comparing(option -> !priorityOptions.contains(option.option)));
 
         // Actually apply the parameters.
         for (FoundOption option : options) {

@@ -44,6 +44,7 @@ import org.openstreetmap.josm.spi.preferences.Config;
 import org.openstreetmap.josm.spi.preferences.MemoryPreferences;
 import org.openstreetmap.josm.tools.Http1Client;
 import org.openstreetmap.josm.tools.HttpClient;
+import org.openstreetmap.josm.tools.I18n;
 import org.openstreetmap.josm.tools.JosmDecimalFormatSymbolsProvider;
 import org.openstreetmap.josm.tools.Logging;
 import org.openstreetmap.josm.tools.OptionParser;
@@ -89,6 +90,7 @@ public class RenderingCLI implements CLIModule {
         HELP(false, 'h'),
         DEBUG(false, '*'),
         TRACE(false, '*'),
+        LANGUAGE(true, 'l'),
         INPUT(true, 'i'),
         STYLE(true, 's'),
         SETTING(true, '*'),
@@ -212,6 +214,8 @@ public class RenderingCLI implements CLIModule {
             }
         }
 
+        parser.setPriorityOption(Option.LANGUAGE.getName());
+
         argCurrentStyle = new StyleData();
         argStyles = new ArrayList<>();
 
@@ -256,6 +260,9 @@ public class RenderingCLI implements CLIModule {
             break;
         case OUTPUT:
             argOutput = arg;
+            break;
+        case LANGUAGE:
+            I18n.set(arg);
             break;
         case ZOOM:
             try {
@@ -392,6 +399,7 @@ public class RenderingCLI implements CLIModule {
                 tr("Renders data and saves the result to an image file.")+"\n\n"+
                 tr("Options")+":\n"+
                 "\t--help|-h                 "+tr("Show this help")+"\n"+
+                "\t--language|-l <lang>      "+tr("Set the language")+"\n"+
                 "\t--input|-i <file>         "+tr("Input data file name (.osm)")+"\n"+
                 "\t--output|-o <file>        "+tr("Output image file name (.png); defaults to ''{0}''", "out.png")+"\n"+
                 "\t--style|-s <file>         "+tr("Style file to use for rendering (.mapcss or .zip)")+"\n"+

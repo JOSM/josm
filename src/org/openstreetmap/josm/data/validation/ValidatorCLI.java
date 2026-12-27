@@ -405,6 +405,7 @@ public class ValidatorCLI implements CLIModule {
                 parser.addShortAlias(o.getName(), Character.toString(o.getShortOption()));
             }
         }
+        parser.setPriorityOption(Option.LANGUAGE.getName());
         parser.parseOptionsOrExit(Arrays.asList(argArray));
     }
 
@@ -488,6 +489,7 @@ public class ValidatorCLI implements CLIModule {
                 tr("Validates data and saves the result to a file.") + "\n\n"+
                 tr("Options") + ":\n" +
                 "\t--help|-h                 " + tr("Show this help") + "\n" +
+                "\t--language|-l <lang>      " + tr("Set the language") + "\n" +
                 "\t--input|-i <file>         " + tr("Input data file name (.osm, .validator.mapcss, .mapcss).") + '\n' +
                 helpPadding                    + tr("OSM files can be specified multiple times. Required.") + '\n' +
                 helpPadding                    + tr(".validator.mapcss and .mapcss files will stop processing on first error.") + '\n' +
