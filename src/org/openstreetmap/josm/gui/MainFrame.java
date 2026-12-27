@@ -6,6 +6,7 @@ import static org.openstreetmap.josm.tools.I18n.tr;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.ComponentOrientation;
+import java.awt.Dimension;
 import java.awt.Frame;
 import java.awt.Image;
 import java.awt.Rectangle;
@@ -21,7 +22,6 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.WindowConstants;
@@ -89,6 +89,28 @@ public class MainFrame extends JFrame {
     }
 
     /**
+     * Creates the logo images for the title bar and the task bar.
+     * <p>
+     * AWT needs 16 px (title bar) and 32 px (task bar) times the scale of the screen and resizes the closest image in low
+     * quality if there is no exact match, so the SVG logo is rendered in the size AWT asks for.
+     * @return the logo images
+     */
+    static List<Image> createWindowIcons() {
+        return Stream.of(
+                /* ICON */ "logo_16x16x32",
+                /* ICON */ "logo_16x16x8",
+                /* ICON */ "logo_32x32x32",
+                /* ICON */ "logo_32x32x8",
+                /* ICON */ "logo_48x48x32",
+                /* ICON */ "logo_48x48x8",
+                /* ICON */ "logo")
+                .map(name -> new ImageProvider(name).setOptional(true).getResource())
+                .filter(Objects::nonNull)
+                .map(resource -> resource.getScalableImage(new Dimension(256, 256)))
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Initializes the content of the window and get the current status panel.
      */
     public void initialize() {
@@ -98,19 +120,7 @@ public class MainFrame extends JFrame {
 
         setJMenuBar(menu);
         geometry.applySafe(this);
-        List<Image> l = Stream.of(
-                /* ICON */ "logo_16x16x32",
-                /* ICON */ "logo_16x16x8",
-                /* ICON */ "logo_32x32x32",
-                /* ICON */ "logo_32x32x8",
-                /* ICON */ "logo_48x48x32",
-                /* ICON */ "logo_48x48x8",
-                /* ICON */ "logo")
-                .map(ImageProvider::getIfAvailable)
-                .filter(Objects::nonNull)
-                .map(ImageIcon::getImage)
-                .collect(Collectors.toList());
-        setIconImages(l);
+        setIconImages(createWindowIcons());
         addWindowListener(new ExitWindowAdapter());
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 

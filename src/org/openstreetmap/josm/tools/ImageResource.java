@@ -3,7 +3,9 @@ package org.openstreetmap.josm.tools;
 
 import java.awt.Dimension;
 import java.awt.Image;
+import java.awt.image.AbstractMultiResolutionImage;
 import java.awt.image.BufferedImage;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -166,6 +168,19 @@ public class ImageResource {
     }
 
     /**
+     * Get an image that is rendered in exactly the size (in device pixels) it is requested for, if this resource is a SVG image.
+     * Raster images are returned in their original size.
+     * <p>
+     * The GUI scale is not applied, so this is for users that scale on their own, like the window icons in AWT.
+     * @param defaultSize The size of a SVG image for users that do not request a certain size
+     * @return image to be rendered on demand, or the original raster image
+     * @since 19738
+     */
+    public Image getScalableImage(Dimension defaultSize) {
+        return svg != null ? new ScalableImage(this, defaultSize) : baseImage;
+    }
+
+    /**
      * Get an ImageIcon object for the image of this resource. A potential UI scaling is assumed
      * to be already taken care of, so dim is already scaled accordingly.
      * @param  dim The requested dimensions. Use (-1,-1) for the original size and (width, -1)
@@ -266,5 +281,37 @@ public class ImageResource {
         return "ImageResource ["
                 + (svg != null ? "svg=" + svg : "")
                 + (baseImage != null ? "baseImage=" + baseImage : "") + ']';
+    }
+
+    /**
+     * Multi-resolution image that renders the requested variant on demand.
+     */
+    private static final class ScalableImage extends AbstractMultiResolutionImage {
+        private final ImageResource resource;
+        private final Dimension defaultSize;
+
+        ScalableImage(ImageResource resource, Dimension defaultSize) {
+            this.resource = resource;
+            this.defaultSize = defaultSize;
+        }
+
+        @Override
+        public Image getResolutionVariant(double destImageWidth, double destImageHeight) {
+            return render(new Dimension((int) Math.ceil(destImageWidth), (int) Math.ceil(destImageHeight)));
+        }
+
+        @Override
+        public List<Image> getResolutionVariants() {
+            return Collections.singletonList(getBaseImage());
+        }
+
+        @Override
+        protected Image getBaseImage() {
+            return render(defaultSize);
+        }
+
+        private Image render(Dimension size) {
+            return resource.getImageIconAlreadyScaled(size, false, false, ImageResizeMode.AUTO).getImage();
+        }
     }
 }
