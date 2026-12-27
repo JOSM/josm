@@ -17,6 +17,8 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import javax.swing.Timer;
+
 import org.openstreetmap.josm.actions.mapmode.MapMode;
 import org.openstreetmap.josm.data.osm.BBox;
 import org.openstreetmap.josm.data.osm.DataSet;
@@ -117,6 +119,12 @@ implements ZoomChangeListener, MapModeChangeListener, DataSetListener, Preferenc
     private final List<AutoFilter> currentAutoFilters = new ArrayList<>();
 
     /**
+     * Updates the buttons once the view stopped changing.
+     * Finding the values scans all primitives in the view, which is too slow to repeat for every step while the map is panned or zoomed.
+     */
+    private final Timer zoomUpdateTimer = new Timer(150, e -> updateButtons());
+
+    /**
      * Returns the unique instance.
      * @return the unique instance
      */
@@ -128,6 +136,7 @@ implements ZoomChangeListener, MapModeChangeListener, DataSetListener, Preferenc
     }
 
     private AutoFilterManager() {
+        zoomUpdateTimer.setRepeats(false);
         MapFrame.addMapModeChangeListener(this);
         Config.getPref().addPreferenceChangeListener(this);
         NavigatableComponent.addZoomChangeListener(this);
@@ -341,7 +350,7 @@ implements ZoomChangeListener, MapModeChangeListener, DataSetListener, Preferenc
 
     @Override
     public void zoomChanged() {
-        updateButtons();
+        zoomUpdateTimer.restart();
     }
 
     @Override
