@@ -90,12 +90,18 @@ public class ImageOverlay implements ImageProcessor {
         if (offsetTop > 0 && offsetBottom > 0) {
             height = (int) (h*(offsetBottom-offsetTop));
         }
-        image = new ImageProvider(image).setMaxSize(new Dimension(width, height));
-        ImageIcon overlay = image.get();
-        if (highResolution) {
-            List<Image> resolutionVariants = HiDPISupport.getResolutionVariants(overlay.getImage());
-            if (resolutionVariants.size() >= 2) {
-                overlay = new ImageIcon(resolutionVariants.get(1));
+        ImageProvider provider = new ImageProvider(image).setMaxSize(new Dimension(width, height));
+        ImageIcon overlay;
+        if (width != -1 || height != -1) {
+            // the size is a fraction of the base image, which has been scaled for the GUI and the screen already
+            overlay = provider.getResource().getImageIconAlreadyScaled(new Dimension(width, height), false, highResolution, null);
+        } else {
+            overlay = provider.get();
+            if (highResolution) {
+                List<Image> resolutionVariants = HiDPISupport.getResolutionVariants(overlay.getImage());
+                if (resolutionVariants.size() >= 2) {
+                    overlay = new ImageIcon(resolutionVariants.get(1));
+                }
             }
         }
         int x, y;
