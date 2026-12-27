@@ -30,6 +30,7 @@ import org.openstreetmap.josm.testutils.annotations.FullPreferences;
 import org.openstreetmap.josm.testutils.annotations.Main;
 import org.openstreetmap.josm.testutils.mockers.ExtendedDialogMocker;
 import org.openstreetmap.josm.testutils.mockers.HelpAwareOptionPaneMocker;
+import org.openstreetmap.josm.tools.JosmDecimalFormatSymbolsProvider;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
@@ -54,6 +55,10 @@ class PluginHandlerJOSMTooOldTest {
      */
     @BeforeEach
     public void setUp() {
+        // not in a field initializer: those run before the extensions have switched the locale over to English
+        this.bazPluginVersionReqString = u202f("JOSM version 8\u202F001 required for plugin baz_plugin.");
+        this.dummyPluginVersionReqString = u202f("JOSM version 7\u202F001 required for plugin dummy_plugin.");
+
         Config.getPref().putInt("pluginmanager.version", 999);
         Config.getPref().put("pluginmanager.lastupdate", "999");
         Config.getPref().putList("pluginmanager.sites",
@@ -93,11 +98,20 @@ class PluginHandlerJOSMTooOldTest {
     private File targetQuxJar;
     private File targetQuxJarNew;
 
-    private final String bazPluginVersionReqString = u202f("JOSM version 8\u202F001 required for plugin baz_plugin.");
-    private final String dummyPluginVersionReqString = u202f("JOSM version 7\u202F001 required for plugin dummy_plugin.");
+    private String bazPluginVersionReqString;
+    private String dummyPluginVersionReqString;
     private final String dummyPluginFailedString = "<html>Updating the following plugin has failed:<ul><li>dummy_plugin</li></ul>"
         + "Please open the Preference Dialog after JOSM has started and try to update it manually.</html>";
 
+    /**
+     * Replace the digit group separator of {@link JosmDecimalFormatSymbolsProvider} with the one actually in effect.
+     * <p>
+     * This must not be called before the locale has been set up for the test. The provider only covers the locales
+     * listed in {@link JosmDecimalFormatSymbolsProvider#getAvailableLocales}, so on a machine whose default locale
+     * is not one of them (say {@code hu_HU}) it would answer with the platform separator instead.
+     * @param s the expected message, using {@code U+202F} as the digit group separator
+     * @return {@code s} with the digit group separator in effect substituted
+     */
     private static String u202f(String s) {
         return s.replace('\u202F', DecimalFormatSymbols.getInstance().getGroupingSeparator());
     }
