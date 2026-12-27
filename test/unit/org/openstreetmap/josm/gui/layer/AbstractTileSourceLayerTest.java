@@ -9,7 +9,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Color;
+import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -232,5 +236,34 @@ class AbstractTileSourceLayerTest {
         // after a success, normal loading is shown again
         tile.initLoading();
         assertNull(testLayer.getTileStatusImage(tile));
+    }
+
+    /**
+     * Tile texts are wrapped to the tile width on screen, which can be smaller than the tile image size.
+     */
+    @Test
+    void testTileTextWrapsToTileWidth() {
+        BufferedImage image = new BufferedImage(400, 200, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        try {
+            g.setColor(Color.RED);
+            String text = "Error: No tiles at this zoom level";
+            Rectangle2D tile = new Rectangle2D.Double(10, 10, 140, 140);
+            assertTrue(g.getFontMetrics().stringWidth(text) > tile.getWidth());
+            assertTrue(g.getFontMetrics().stringWidth(text) < 256);
+            AbstractTileSourceLayer.drawTileText(g, text, tile);
+        } finally {
+            g.dispose();
+        }
+        int maxX = -1;
+        for (int y = 0; y < image.getHeight(); y++) {
+            for (int x = 0; x < image.getWidth(); x++) {
+                if ((image.getRGB(x, y) >>> 24) != 0) {
+                    maxX = Math.max(maxX, x);
+                }
+            }
+        }
+        assertTrue(maxX >= 0, "no text painted");
+        assertTrue(maxX < 150, "text painted outside the tile, up to x=" + maxX);
     }
 }

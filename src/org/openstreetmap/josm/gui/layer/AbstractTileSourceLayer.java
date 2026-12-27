@@ -1181,14 +1181,30 @@ implements ImageObserver, TileLoaderListener, ZoomChangeListener, FilterChangeLi
     }
 
     private void myDrawString(Graphics g, String text, int x, int y) {
+        myDrawString(g, text, x, y, tileSource.getTileSize());
+    }
+
+    /**
+     * Draws a text into the top left corner of a tile, wrapped to the width of the tile on screen.
+     * @param g graphics
+     * @param text text to draw
+     * @param tileRect tile rectangle on screen
+     */
+    static void drawTileText(Graphics g, String text, Rectangle2D tileRect) {
+        int x = (int) tileRect.getX() + 2;
+        int y = (int) tileRect.getY() + 2 + g.getFontMetrics().getHeight();
+        myDrawString(g, text, x, y, (int) tileRect.getWidth() - 4);
+    }
+
+    private static void myDrawString(Graphics g, String text, int x, int y, int maxWidth) {
         Color oldColor = g.getColor();
         String textToDraw = text;
-        if (g.getFontMetrics().stringWidth(text) > tileSource.getTileSize()) {
-            // text longer than tile size, split it
+        if (g.getFontMetrics().stringWidth(text) > maxWidth) {
+            // text wider than allowed, split it
             StringBuilder line = new StringBuilder();
             StringBuilder ret = new StringBuilder();
             for (String s: text.split(" ", -1)) {
-                if (g.getFontMetrics().stringWidth(line + s) > tileSource.getTileSize()) {
+                if (!line.isEmpty() && g.getFontMetrics().stringWidth(line + s) > maxWidth) {
                     ret.append(line).append('\n');
                     line.setLength(0);
                 }
@@ -1241,11 +1257,6 @@ implements ImageObserver, TileLoaderListener, ZoomChangeListener, FilterChangeLi
         if (tile == null) {
             return;
         }
-        Point2D p = coordinateConverter.getPixelForTile(tile);
-        int fontHeight = g.getFontMetrics().getHeight();
-        int x = (int) p.getX();
-        int y = (int) p.getY();
-        int texty = y + 2 + fontHeight;
 
         /*if (PROP_DRAW_DEBUG.get()) {
             myDrawString(g, "x=" + tile.getXtile() + " y=" + tile.getYtile() + " z=" + tile.getZoom() + "", x + 2, texty);
@@ -1273,7 +1284,7 @@ implements ImageObserver, TileLoaderListener, ZoomChangeListener, FilterChangeLi
                 if (!errorMessage.startsWith(ERROR_STRING) && !errorMessage.startsWith(tr(ERROR_STRING))) {
                     errorMessage = tr(ERROR_STRING) + ": " + errorMessage;
                 }
-                myDrawString(g, errorMessage, x + 2, texty);
+                drawTileText(g, errorMessage, coordinateConverter.getRectangleForTile(tile));
             }
             //texty += 1 + fontHeight;
         }
