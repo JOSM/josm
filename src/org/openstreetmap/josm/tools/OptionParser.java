@@ -234,7 +234,7 @@ public class OptionParser {
                             option.parameter));
                 }
                 if (!e.getLocalizedMessage().isEmpty()) {
-                    message.append(": ").append(e.getLocalizedMessage().isEmpty());
+                    message.append(": ").append(e.getLocalizedMessage());
                 }
                 throw new OptionParseException(message.toString(), e);
             }

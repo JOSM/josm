@@ -432,6 +432,17 @@ class OptionParserTest {
                 "Define the option first before marking it as priority option.", e.getMessage());
     }
 
+    @Test
+    void testHandlerErrorMessageIsReported() {
+        OptionParser parser = new OptionParser("test")
+                .addArgumentParameter("zoom", OptionCount.OPTIONAL, arg -> {
+                    throw new OptionParseException("not a number");
+                });
+        Exception e = assertThrows(OptionParseException.class, () ->
+                parser.parseOptions(List.of("--zoom=x")));
+        assertEquals("test: Invalid value x for option '--zoom': not a number", e.getLocalizedMessage());
+    }
+
     private void nop() {
         // nop
     }
