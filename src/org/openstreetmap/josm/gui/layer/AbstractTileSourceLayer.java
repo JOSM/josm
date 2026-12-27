@@ -1289,20 +1289,20 @@ implements ImageObserver, TileLoaderListener, ZoomChangeListener, FilterChangeLi
             //texty += 1 + fontHeight;
         }
 
+        Color oldColor = g.getColor();
         if (getDisplaySettings().isShowTileBorders()) {
             // draw a thin border around the tile
-            Color oldColor = g.getColor();
             Stroke oldStroke = g.getStroke();
             g.setColor(TILE_BORDER_COLOR.get());
             g.setStroke(TILE_BORDER_STROKE);
             g.draw(coordinateConverter.getTileShapeScreen(tile));
             g.setStroke(oldStroke);
-            g.setColor(oldColor);
         } else if (Logging.isDebugEnabled()) {
             // draw tile outline in semi-transparent red
             g.setColor(new Color(255, 0, 0, 50));
             g.draw(coordinateConverter.getTileShapeScreen(tile));
         }
+        g.setColor(oldColor);
     }
 
     private LatLon getShiftedLatLon(EastNorth en) {
