@@ -1,9 +1,9 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.tools;
 
-import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.Is.is;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -63,8 +63,8 @@ class GeoUrlToBoundsTest {
      */
     @Test
     void testInvalid() {
-        assertThat(GeoUrlToBounds.parse("geo:foo"), nullValue());
-        assertThat(GeoUrlToBounds.parse("geo:foo,bar"), nullValue());
+        assertNull(GeoUrlToBounds.parse("geo:foo"));
+        assertNull(GeoUrlToBounds.parse("geo:foo,bar"));
     }
 
     /**

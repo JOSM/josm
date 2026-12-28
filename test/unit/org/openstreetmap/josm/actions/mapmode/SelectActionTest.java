@@ -1,8 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.actions.mapmode;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.event.InputEvent;
@@ -51,7 +51,7 @@ class SelectActionTest {
         @Override
         public void mergeNodes(OsmDataLayer layer, Collection<Node> nodes,
                                Node targetLocationNode) {
-            assertSame(2, nodes.size(), String.format("Should merge two nodes, %d found", nodes.size()));
+            assertEquals(2, nodes.size(), String.format("Should merge two nodes, %d found", nodes.size()));
             nodesMerged = true;
         }
     }
@@ -121,10 +121,10 @@ class SelectActionTest {
 
             // As result of test, we must find a 2 nodes way, from EN(0, 0) to EN(100, 0)
             assertTrue(nodesMerged, "Nodes are not merged");
-            assertSame(1, dataSet.getWays().size(), String.format("Expect exactly one way, found %d%n", dataSet.getWays().size()));
+            assertEquals(1, dataSet.getWays().size(), String.format("Expect exactly one way, found %d%n", dataSet.getWays().size()));
             Way rw = dataSet.getWays().iterator().next();
             assertFalse(rw.isDeleted(), "Way shouldn't be deleted\n");
-            assertSame(2, rw.getNodesCount(), String.format("Way shouldn't have 2 nodes, %d found%n", w.getNodesCount()));
+            assertEquals(2, rw.getNodesCount(), String.format("Way shouldn't have 2 nodes, %d found%n", w.getNodesCount()));
             Node r1 = rw.firstNode();
             Node r2 = rw.lastNode();
             if (r1.getEastNorth().east() > r2.getEastNorth().east()) {
@@ -132,9 +132,9 @@ class SelectActionTest {
                 r1 = r2;
                 r2 = tmp;
             }
-            assertSame(0, Double.compare(r1.getEastNorth().east(), 0),
+            assertEquals(0.0, r1.getEastNorth().east(),
                     String.format("East should be 0, found %f%n", r1.getEastNorth().east()));
-            assertSame(0, Double.compare(r2.getEastNorth().east(), 100),
+            assertEquals(100.0, r2.getEastNorth().east(),
                     String.format("East should be 100, found %f%n", r2.getEastNorth().east()));
         } finally {
             // Ensure we clean the place before leaving, even if test fails.

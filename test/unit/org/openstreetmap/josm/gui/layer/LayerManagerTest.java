@@ -5,12 +5,13 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.openstreetmap.josm.testutils.ThrowableRootCauseMatcher.hasRootCause;
 
 import java.awt.Component;
@@ -227,7 +228,7 @@ public class LayerManagerTest {
             layerManager.addLayer(layer1);
             layerManager.addLayer(layer1);
         });
-        assertThat(e.getCause(), is(instanceOf(InvocationTargetException.class)));
+        assertInstanceOf(InvocationTargetException.class, e.getCause());
         assertThat(e.getCause(), hasRootCause(is(instanceOf(IllegalArgumentException.class))));
     }
 
@@ -245,7 +246,7 @@ public class LayerManagerTest {
             };
             layerManager.addLayer(layer1);
         });
-        assertThat(e.getCause(), is(instanceOf(InvocationTargetException.class)));
+        assertInstanceOf(InvocationTargetException.class, e.getCause());
         assertThat(e.getCause(), hasRootCause(is(instanceOf(IndexOutOfBoundsException.class))));
     }
 
@@ -310,7 +311,7 @@ public class LayerManagerTest {
             layerManager.addLayer(layer2);
             layerManager.moveLayer(layer2, 2);
         });
-        assertThat(e.getCause(), is(instanceOf(InvocationTargetException.class)));
+        assertInstanceOf(InvocationTargetException.class, e.getCause());
         assertThat(e.getCause(), hasRootCause(is(instanceOf(IndexOutOfBoundsException.class))));
     }
 
@@ -325,7 +326,7 @@ public class LayerManagerTest {
             layerManager.addLayer(layer1);
             layerManager.moveLayer(layer2, 0);
         });
-        assertThat(e.getCause(), is(instanceOf(InvocationTargetException.class)));
+        assertInstanceOf(InvocationTargetException.class, e.getCause());
         assertThat(e.getCause(), hasRootCause(is(instanceOf(IllegalArgumentException.class))));
     }
 

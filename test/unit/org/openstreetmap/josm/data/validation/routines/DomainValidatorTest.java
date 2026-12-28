@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -358,13 +357,8 @@ class DomainValidatorTest {
         DomainValidator.updateTLDOverride(ArrayType.GENERIC_PLUS, "ch"); // OK
         DomainValidator dv = DomainValidator.getInstance();
         assertNotNull(dv);
-        try {
-            DomainValidator.updateTLDOverride(ArrayType.GENERIC_PLUS, "ch");
-            fail("Expected IllegalStateException");
-        } catch (IllegalStateException ise) {
-            // expected
-            Logging.debug(ise.getMessage());
-        }
+        Logging.debug(assertThrows(IllegalStateException.class,
+                () -> DomainValidator.updateTLDOverride(ArrayType.GENERIC_PLUS, "ch")).getMessage());
     }
 
     private static boolean isSortedLowerCase(String arrayName) throws Exception {

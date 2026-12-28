@@ -2,8 +2,8 @@
 package org.openstreetmap.josm.gui.mappaint.mapcss;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.StringReader;
 
@@ -53,12 +53,7 @@ class KeyValueConditionTest {
     }
 
     private static void shouldFail(Runnable r) {
-        try {
-            r.run();
-            fail("should throw exception");
-        } catch (MapCSSException e) {
-            Logging.trace(e);
-        }
+        Logging.trace(assertThrows(MapCSSException.class, r::run));
     }
 
     @Test

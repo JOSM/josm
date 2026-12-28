@@ -72,11 +72,11 @@ class GeometryTest {
 
         double angle1 = Geometry.getCornerAngle(p1, p2, intersectionPoint);
         double angle2 = Geometry.getCornerAngle(p3, p4, intersectionPoint);
-        assertTrue(Math.abs(angle1) < 1e-10, "intersection point not on line, angle: " + angle1);
-        assertTrue(Math.abs(angle1) < 1e-10, "intersection point not on line, angle: " + angle2);
+        assertEquals(0.0, angle1, 1e-10, "intersection point not on line");
+        assertEquals(0.0, angle2, 1e-10, "intersection point not on line");
 
-        assertTrue(Math.abs(Math.abs(crossProduct/len1/len2) - 1) < 1e-10, "cross product != 1 : " + Math.abs(crossProduct/len1/len2));
-        assertTrue(Math.abs(scalarProduct/len1/len2) < 1e-10, "scalar product != 0 : " + scalarProduct/len1/len2);
+        assertEquals(1.0, Math.abs(crossProduct/len1/len2), 1e-10, "cross product");
+        assertEquals(0.0, scalarProduct/len1/len2, 1e-10, "scalar product");
     }
 
     /**

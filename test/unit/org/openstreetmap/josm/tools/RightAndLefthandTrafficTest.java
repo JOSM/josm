@@ -1,7 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.tools;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 import org.junit.jupiter.api.Test;
 import org.openstreetmap.josm.data.coor.LatLon;
@@ -123,9 +124,6 @@ class RightAndLefthandTrafficTest {
     }
 
     private static void check(boolean expected, String name, double lat, double lon) {
-        boolean actual = RightAndLefthandTraffic.isRightHandTraffic(new LatLon(lat, lon));
-        if (actual != expected) {
-            fail(name);
-        }
+        assertEquals(expected, RightAndLefthandTraffic.isRightHandTraffic(new LatLon(lat, lon)), name);
     }
 }

@@ -42,7 +42,7 @@ import mockit.MockUp;
  * only the parts necessary for a particular case.
  *
  * The default {@link #getMockResultForMessage(Object)} will raise an
- * {@link junit.framework.AssertionFailedError} on an activation without a matching mapping entry or if
+ * {@link org.opentest4j.AssertionFailedError} on an activation without a matching mapping entry or if
  * the mapped result value is invalid for the call.
  *
  * The public {@link #getMockResultMap()} method returns the modifiable result map to allow for situations

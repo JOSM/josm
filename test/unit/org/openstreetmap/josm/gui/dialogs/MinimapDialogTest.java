@@ -535,8 +535,8 @@ class MinimapDialogTest {
 
         // (within a tolerance for numerical error) the number of pixels on the left of the viewport marker
         // should equal the number on the right
-        assertTrue(
-                Math.abs(rowMatcher.group(1).length() - rowMatcher.group(3).length()) < 4,
+        assertEquals(
+                rowMatcher.group(1).length(), rowMatcher.group(3).length(), 3,
                 "Viewport marker not horizontally centered"
                 );
 
@@ -550,14 +550,14 @@ class MinimapDialogTest {
 
         // (within a tolerance for numerical error) the number of pixels on the top of the viewport marker
         // should equal the number on the bottom
-        assertTrue(
-                Math.abs(colMatcher.group(1).length() - colMatcher.group(3).length()) < 4,
+        assertEquals(
+                colMatcher.group(1).length(), colMatcher.group(3).length(), 3,
                 "Viewport marker not vertically centered"
                 );
 
         // (within a tolerance for numerical error) the viewport marker should be square
-        assertTrue(
-                Math.abs(colMatcher.group(2).length() - rowMatcher.group(2).length()) < 4,
+        assertEquals(
+                colMatcher.group(2).length(), rowMatcher.group(2).length(), 3,
                 "Viewport marker not square"
                 );
 
@@ -580,8 +580,8 @@ class MinimapDialogTest {
             "^(w+)b(p+)b(w+)$",
             true
         );
-        assertTrue(
-                Math.abs(rowMatcher.group(1).length() - rowMatcher.group(3).length()) < 4,
+        assertEquals(
+                rowMatcher.group(1).length(), rowMatcher.group(3).length(), 3,
                 "Viewport marker not horizontally centered"
                 );
 
@@ -592,8 +592,8 @@ class MinimapDialogTest {
             "^(w+)b(p+)b(w+)$",
             true
         );
-        assertTrue(
-                Math.abs(colMatcher.group(1).length() - colMatcher.group(3).length()) < 4,
+        assertEquals(
+                colMatcher.group(1).length(), colMatcher.group(3).length(), 3,
                 "Viewport marker not vertically centered"
                 );
 
@@ -603,8 +603,8 @@ class MinimapDialogTest {
             System.err.println("Failed writing image");
         }
 
-        assertTrue(
-                Math.abs(colMatcher.group(2).length() - (rowMatcher.group(2).length()*2.0)) < 5,
+        assertEquals(
+                rowMatcher.group(2).length()*2.0, colMatcher.group(2).length(), 4,
                 "Viewport marker not 2:1 aspect ratio"
                 );
     }

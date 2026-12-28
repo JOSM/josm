@@ -1,6 +1,7 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.actions;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -58,11 +59,11 @@ final class SplitWayActionTest {
         SplitWayAction.runOn(dataSet);
 
         // Ensures 3 ways.
-        assertSame(3, dataSet.getWays().size(), String.format("Found %d ways after split action instead of 3.", dataSet.getWays().size()));
+        assertEquals(3, dataSet.getWays().size(), String.format("Found %d ways after split action instead of 3.", dataSet.getWays().size()));
 
         // Ensures way w1 is unchanged.
         assertTrue(dataSet.getWays().contains(w1), "Unselected ways disappear during split action.");
-        assertSame(3, w1.getNodesCount(), "Unselected way seems to have change during split action.");
+        assertEquals(3, w1.getNodesCount(), "Unselected way seems to have change during split action.");
         for (int i = 0; i < 3; i++) {
             assertSame(w1NodesArray[i], w1.getNode(i), "Node change in unselected way during split action.");
         }
@@ -119,6 +120,6 @@ final class SplitWayActionTest {
         dataSet.addPrimitive(bridge);
         dataSet.setSelected(n10, n21);
         SplitWayAction.runOn(dataSet);
-        assertSame(4, dataSet.getWays().size(), String.format("Found %d ways after split action instead of 4.", dataSet.getWays().size()));
+        assertEquals(4, dataSet.getWays().size(), String.format("Found %d ways after split action instead of 4.", dataSet.getWays().size()));
     }
 }

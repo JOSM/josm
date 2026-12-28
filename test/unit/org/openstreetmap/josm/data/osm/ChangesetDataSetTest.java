@@ -3,8 +3,8 @@ package org.openstreetmap.josm.data.osm;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.time.Instant;
 import java.util.Iterator;
@@ -35,12 +35,7 @@ class ChangesetDataSetTest {
         assertEquals(ChangesetModificationType.CREATED, cdse.getModificationType());
         assertEquals(prim1, cdse.getPrimitive());
         assertFalse(it.hasNext());
-        try {
-            it.remove();
-            fail("remove should throw UnsupportedOperationException");
-        } catch (UnsupportedOperationException e) {
-            Logging.trace(e.getMessage());
-        }
+        Logging.trace(assertThrows(UnsupportedOperationException.class, it::remove).getMessage());
     }
 
     /**

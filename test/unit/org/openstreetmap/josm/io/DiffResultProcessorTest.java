@@ -3,7 +3,7 @@ package org.openstreetmap.josm.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -30,13 +30,8 @@ import org.junit.jupiter.api.Test;
  */
 @BasicPreferences
 class DiffResultProcessorTest {
-    private static void shouldFail(String s) {
-        try {
-            new DiffResultProcessor(null).parse(s, NullProgressMonitor.INSTANCE);
-            fail("should throw exception");
-        } catch (IllegalArgumentException | XmlParsingException e) {
-            Logging.trace(e);
-        }
+    private static void shouldFail(Class<? extends Exception> expected, String s) {
+        Logging.trace(assertThrows(expected, () -> new DiffResultProcessor(null).parse(s, NullProgressMonitor.INSTANCE)));
     }
 
     /**
@@ -57,9 +52,9 @@ class DiffResultProcessorTest {
      */
     @Test
     void testParse_NOK_Cases() {
-        shouldFail(null);
-        shouldFail("");
-        shouldFail("<x></x>");
+        shouldFail(IllegalArgumentException.class, null);
+        shouldFail(XmlParsingException.class, "");
+        shouldFail(XmlParsingException.class, "<x></x>");
     }
 
     /**

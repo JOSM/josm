@@ -2,7 +2,7 @@
 package org.openstreetmap.josm.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 
@@ -20,12 +20,7 @@ import org.junit.jupiter.api.Test;
 @BasicPreferences
 class OsmChangeBuilderTest {
     private static void shouldFail(Runnable r) {
-        try {
-            r.run();
-            fail("should throw exception");
-        } catch (IllegalStateException e) {
-            Logging.trace(e);
-        }
+        Logging.trace(assertThrows(IllegalStateException.class, r::run));
     }
 
     /**

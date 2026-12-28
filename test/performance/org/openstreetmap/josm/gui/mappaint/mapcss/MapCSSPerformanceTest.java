@@ -1,7 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.gui.mappaint.mapcss;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -43,10 +44,8 @@ class MapCSSPerformanceTest {
 
     static void checkTestEnvironment() {
           File f = new File(STYLE_FILE);
-          if (!f.isFile() || !f.exists()) {
-              fail("STYLE_FILE refers to '"+STYLE_FILE+"'. This is either not a file or doesn't exist.\n" +
-                      "Please update configuration settings in the unit test file.");
-          }
+          assertTrue(f.isFile(), "STYLE_FILE refers to '"+STYLE_FILE+"'. This is either not a file or doesn't exist.\n" +
+                  "Please update configuration settings in the unit test file.");
     }
 
     long timed(Runnable callable) {
@@ -69,9 +68,7 @@ class MapCSSPerformanceTest {
         );
         source.loadStyleSource();
         Collection<Throwable> errors = source.getErrors();
-        if (!errors.isEmpty()) {
-            fail("Failed to load style file ''"+STYLE_FILE+"''. Errors: "+errors);
-        }
+        assertTrue(errors.isEmpty(), "Failed to load style file ''"+STYLE_FILE+"''. Errors: "+errors);
         MapRendererPerformanceTest.resetStylesToSingle(source);
         System.out.println("DONE");
     }

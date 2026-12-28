@@ -4,10 +4,10 @@ package org.openstreetmap.josm.data.validation.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.InputStream;
 import java.util.Collection;
+import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 import org.openstreetmap.josm.TestUtils;
@@ -104,9 +104,7 @@ class HighwaysTest {
             Way roundabout = ways.stream().filter(w -> 10068083 == w.getId()).findFirst().get();
             Highways test = new Highways();
             test.visit(roundabout);
-            if (!test.getErrors().isEmpty()) {
-                fail(test.getErrors().get(0).getMessage());
-            }
+            assertEquals(Collections.emptyList(), test.getErrors());
             Way w1 = ways.stream().filter(w -> 28508494 == w.getId()).findFirst().get();
             Way w2 = ways.stream().filter(w -> 28508493 == w.getId()).findFirst().get();
             test.visit(w1);

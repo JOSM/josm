@@ -87,7 +87,7 @@ class MapGridPaintableTest {
             // origin to the line is a multiple of 30
             double len = Math.hypot(dx, dy);
             double dist = Math.abs(dx * (0 - line.start.north()) - dy * (0 - line.start.east())) / len;
-            assertEquals(0, dist % 30 < 1e-6 ? 0 : Math.abs(dist % 30 - 30), 1e-6, "line not on the rotated grid: " + dist);
+            assertEquals(0, Math.min(dist % 30, 30 - dist % 30), 1e-6, "line not on the rotated grid: " + dist);
         }
     }
 

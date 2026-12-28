@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -236,9 +235,7 @@ class UserIdentityManagerTest {
     @ParameterizedTest
     @MethodSource
     void testInitFromPreferences(Function<UserIdentityManager, Boolean> verifier, String[] config, String failureMessage) {
-        if (config.length % 2 != 0) {
-            fail("The arguments must be paired");
-        }
+        assertEquals(0, config.length % 2, "The arguments must be paired");
         UserIdentityManager im = UserIdentityManager.getInstance();
 
         // reset it

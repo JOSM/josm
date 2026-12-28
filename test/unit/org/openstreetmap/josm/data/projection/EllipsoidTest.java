@@ -1,10 +1,11 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.data.projection;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
 import java.util.Random;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 import org.openstreetmap.josm.data.coor.LatLon;
@@ -34,11 +35,12 @@ class EllipsoidTest {
                 double[] cart = ellips.latLon2Cart(ll);
                 ll = ellips.cart2LatLon(cart);
 
-                if (!(Math.abs(lat - ll.lat()) < EPSILON && Math.abs(lon - ll.lon()) < EPSILON)) {
-                    String error = String.format("point: %s iterations: %s current: %s errorLat: %s errorLon %s",
-                            new LatLon(lat, lon), i, ll, Math.abs(lat - ll.lat()), Math.abs(lon - ll.lon()));
-                    fail(error);
-                }
+                final int iteration = i;
+                final LatLon current = ll;
+                Supplier<String> message = () -> String.format("point: %s iterations: %s current: %s",
+                        new LatLon(lat, lon), iteration, current);
+                assertEquals(lat, ll.lat(), EPSILON, message);
+                assertEquals(lon, ll.lon(), EPSILON, message);
             }
 
             maxErrLat = Math.max(maxErrLat, Math.abs(lat - ll.lat()));

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -340,9 +339,7 @@ class OsmReaderTest {
     @Test
     void testTicket14754() throws Exception {
         try (InputStream in = TestUtils.getRegressionDataStream(14754, "malformed_for_14754.osm")) {
-            OsmReader.parseDataSet(in, NullProgressMonitor.INSTANCE);
-            fail("should throw exception");
-        } catch (IllegalDataException e) {
+            IllegalDataException e = assertThrows(IllegalDataException.class, () -> OsmReader.parseDataSet(in, NullProgressMonitor.INSTANCE));
             String prefix = "Illegal value for attributes 'lat', 'lon' on node with ID 1425146006. Got '550.3311950157', '10.49428298298'.";
             assertThat(e.getMessage(), anyOf(
                     is(prefix + " (at line 5, column 179). 578 bytes have been read"),
@@ -358,9 +355,7 @@ class OsmReaderTest {
     @Test
     void testTicket14788() throws Exception {
         try (InputStream in = TestUtils.getRegressionDataStream(14788, "remove_sign_test_4.osm")) {
-            OsmReader.parseDataSet(in, NullProgressMonitor.INSTANCE);
-            fail("should throw exception");
-        } catch (IllegalDataException e) {
+            IllegalDataException e = assertThrows(IllegalDataException.class, () -> OsmReader.parseDataSet(in, NullProgressMonitor.INSTANCE));
             String prefix = "Illegal value for attributes 'lat', 'lon' on node with ID 978. Got 'nan', 'nan'.";
             assertThat(e.getMessage(), anyOf(
                     is(prefix + " (at line 4, column 151). 336 bytes have been read"),

@@ -2,8 +2,8 @@
 package org.openstreetmap.josm.data.projection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.stream.Stream;
 
@@ -64,13 +64,9 @@ class CustomProjectionTest {
         // fail
         Stream.of("", "-", "-N", "N", "1.1 ", "x", "1.1d1.1d", "1.1e", "1.1.1", ".1", "1.1d3\"5.2'").forEach(
                 s -> {
-                    try {
-                        CustomProjection.parseAngle(s, "xxxx");
-                        fail("Expected exception for " + s);
-                    } catch (ProjectionConfigurationException e) {
-                        // good!
-                        assertTrue(e.getMessage().contains("xxx"));
-                    }
+                    ProjectionConfigurationException e = assertThrows(ProjectionConfigurationException.class,
+                            () -> CustomProjection.parseAngle(s, "xxxx"), "Expected exception for " + s);
+                    assertTrue(e.getMessage().contains("xxx"));
                 });
     }
 

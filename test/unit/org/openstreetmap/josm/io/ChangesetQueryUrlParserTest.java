@@ -4,8 +4,8 @@ package org.openstreetmap.josm.io;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -43,12 +43,7 @@ class ChangesetQueryUrlParserTest {
     }
 
     private static void shouldFail(String s) {
-        try {
-            new ChangesetQueryUrlParser().parse(s);
-            fail("should throw exception");
-        } catch (ChangesetQueryUrlException e) {
-            Logging.trace(e);
-        }
+        Logging.trace(assertThrows(ChangesetQueryUrlException.class, () -> new ChangesetQueryUrlParser().parse(s)));
     }
 
     /**

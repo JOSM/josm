@@ -1,7 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.data.projection;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -127,9 +128,7 @@ class ProjectionRefTest {
                 }
                 if (line.startsWith("<")) {
                     Matcher m = projPattern.matcher(line);
-                    if (!m.matches()) {
-                        fail("unable to parse line: " + line);
-                    }
+                    assertTrue(m.matches(), "unable to parse line: " + line);
                     String code = m.group(1);
                     String def = m.group(2).trim();
                     curEntry = new RefEntry(code, def);
@@ -377,15 +376,11 @@ class ProjectionRefTest {
         Set<String> allCodes = new HashSet<>(Projections.getAllProjectionCodes());
         Collection<RefEntry> refs = readData();
         refs.stream().map(ref -> ref.code).forEach(allCodes::remove);
-        if (!allCodes.isEmpty()) {
-            fail("no reference data for following projections: "+allCodes);
-        }
+        assertTrue(allCodes.isEmpty(), "no reference data for following projections: "+allCodes);
 
         refs.parallelStream().forEach(ref -> {
             String def0 = Projections.getInit(ref.code);
-            if (def0 == null) {
-                fail("unknown code: "+ref.code);
-            }
+            assertNotNull(def0, "unknown code: "+ref.code);
             if (!ref.def.equals(def0)) {
                 failures.add("definitions for ".concat(ref.code).concat(" do not match\n"));
             } else {

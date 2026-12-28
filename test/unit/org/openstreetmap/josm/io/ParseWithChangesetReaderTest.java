@@ -3,7 +3,7 @@ package org.openstreetmap.josm.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -30,13 +30,8 @@ class ParseWithChangesetReaderTest {
         }
     }
 
-    private static void shouldFail(String doc) throws IOException {
-        try {
-            getDataSet(doc);
-            fail("should throw exception");
-        } catch (IllegalDataException e) {
-            Logging.trace(e);
-        }
+    private static void shouldFail(String doc) {
+        Logging.trace(assertThrows(IllegalDataException.class, () -> getDataSet(doc)));
     }
 
     /**

@@ -5,8 +5,8 @@ import static org.CustomMatchers.hasSize;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -62,13 +62,11 @@ class TaggingPresetReaderTest {
      */
     @Test
     void testExternalEntityResolving() throws IOException {
-        try {
-            TaggingPresetReader.readAll(TestUtils.getTestDataRoot() + "preset_external_entity.xml", true);
-            fail("Reading a file with external entities should throw an SAXParseException!");
-        } catch (SAXException e) {
-            String expected = "DOCTYPE is disallowed when the feature \"http://apache.org/xml/features/disallow-doctype-decl\" set to true.";
-            assertEquals(expected, e.getMessage());
-        }
+        SAXException e = assertThrows(SAXException.class,
+                () -> TaggingPresetReader.readAll(TestUtils.getTestDataRoot() + "preset_external_entity.xml", true),
+                "Reading a file with external entities should throw an SAXParseException!");
+        String expected = "DOCTYPE is disallowed when the feature \"http://apache.org/xml/features/disallow-doctype-decl\" set to true.";
+        assertEquals(expected, e.getMessage());
     }
 
     /**

@@ -1,7 +1,7 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.actions;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
@@ -53,7 +53,7 @@ final class CreateCircleActionTest {
 
         // Expected result: Dataset contain one closed way, clockwise
         Collection<Way> resultingWays = dataSet.getWays();
-        assertSame(1, resultingWays.size(), String.format("Expect one way after perform action. %d found", resultingWays.size()));
+        assertEquals(1, resultingWays.size(), String.format("Expect one way after perform action. %d found", resultingWays.size()));
         Way resultingWay = resultingWays.iterator().next();
         assertTrue(resultingWay.isClosed(), "Resulting way is not closed");
         assertTrue(Geometry.isClockwise(resultingWay), "Found anti-clockwise circle while way was clockwise");
@@ -112,7 +112,7 @@ final class CreateCircleActionTest {
 
             // Expected result: Dataset contain one closed way, clockwise
             Collection<Way> resultingWays = dataSet.getWays();
-            assertSame(1, resultingWays.size(), String.format("Expect one way after perform action. %d found", resultingWays.size()));
+            assertEquals(1, resultingWays.size(), String.format("Expect one way after perform action. %d found", resultingWays.size()));
             Way resultingWay = resultingWays.iterator().next();
             assertTrue(resultingWay.isClosed(), "Resulting way is not closed");
             assertTrue(Geometry.isClockwise(resultingWay), "Found anti-clockwise way while traffic is left hand.");

@@ -1,7 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.data.imagery;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
 
 import java.net.URL;
 
@@ -59,10 +60,7 @@ class ImageryCompareTestIT {
                 }
             }
         }
-        if (redFound) {
-            fail("Error: at least a red line has been found, see https://josm.openstreetmap.de/wiki/ImageryCompare for details");
-        } else {
-            System.out.println("No error :)");
-        }
+        assertFalse(redFound, "Error: at least a red line has been found, see https://josm.openstreetmap.de/wiki/ImageryCompare for details");
+        System.out.println("No error :)");
     }
 }

@@ -1,8 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.data.projection;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.security.SecureRandom;
 import java.util.Arrays;
@@ -70,9 +70,7 @@ class ProjectionTest {
         testProjection(Projections.getProjectionByCode("EPSG:102016")); // North Pole
         testProjection(Projections.getProjectionByCode("EPSG:102019")); // South Pole
 
-        if (error) {
-            fail(text);
-        }
+        assertFalse(error, text);
     }
 
     private void testProjection(Projection p) {
@@ -147,9 +145,7 @@ class ProjectionTest {
         testProj("aeqd", 1e-5, "+lon_0=0dE +lat_0=90dS");
         testProj("eqc", 1e-5, "");
 
-        if (error2) {
-            fail(text2);
-        }
+        assertFalse(error2, text2);
         assertTrue(projIds.isEmpty(), "missing test: "+projIds);
     }
 

@@ -1,7 +1,8 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.tools;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;
@@ -26,9 +27,7 @@ class FontsManagerTest {
                 found = true;
             }
         }
-        if (!found) {
-            fail("DroidSans font not found");
-        }
+        assertTrue(found, "DroidSans font not found");
     }
 
     /**

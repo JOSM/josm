@@ -1,9 +1,11 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.actions.mapmode;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -91,7 +93,7 @@ class ParallelWaysTest {
         for (int i = 0; i < pts.size() - 1; i++) {
             for (int j = i + 2; j < pts.size() - 1; j++) {
                 EastNorth x = Geometry.getSegmentSegmentIntersection(pts.get(i), pts.get(i + 1), pts.get(j), pts.get(j + 1));
-                assertTrue(x == null, "self intersection between segments " + i + " and " + j + " at " + x);
+                assertNull(x, "self intersection between segments " + i + " and " + j + " at " + x);
             }
         }
     }
@@ -271,7 +273,7 @@ class ParallelWaysTest {
                 assertTrue(pts.stream().anyMatch(p -> p.getY() > 600 + r * 0.99), "d=" + d + " does not wrap the excursion");
             } else {
                 // the excursion is on the far side: the parallel is a straight line
-                assertTrue(pts.stream().allMatch(p -> Math.abs(p.getY() - d) < 1e-6), "d=" + d + ": " + pts);
+                assertAll(pts.stream().map(p -> () -> assertEquals(d, p.getY(), 1e-6, "d=" + d + ": " + p)));
             }
         }
     }

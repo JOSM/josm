@@ -4,8 +4,8 @@ package org.openstreetmap.josm.data.osm;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.openstreetmap.josm.data.osm.Changeset.MAX_CHANGESET_TAG_LENGTH;
 
 import java.time.Duration;
@@ -33,13 +33,8 @@ class ChangesetTest {
     void testSetKeys() {
         final Changeset cs = new Changeset();
         // Cannot add null map => IllegalArgumentException
-        try {
-            cs.setKeys(null);
-            fail("Should have thrown an IllegalArgumentException as we gave a null argument.");
-        } catch (IllegalArgumentException e) {
-            Logging.trace(e);
-            // Was expected
-        }
+        Logging.trace(assertThrows(IllegalArgumentException.class, () -> cs.setKeys(null),
+                "Should have thrown an IllegalArgumentException as we gave a null argument."));
 
         // Add a map with no values
         // => the key list is empty
@@ -53,15 +48,10 @@ class ChangesetTest {
         assertEquals(2, cs.getKeys().size(), "Both valid keys should have been put in the ChangeSet.");
 
         // Add a map with too long values => IllegalArgumentException
-        keys = new HashMap<>();
-        keys.put("test", "x".repeat(MAX_CHANGESET_TAG_LENGTH + 1));
-        try {
-            cs.setKeys(keys);
-            fail("Should have thrown an IllegalArgumentException as we gave a too long value.");
-        } catch (IllegalArgumentException e) {
-            Logging.trace(e);
-            // Was expected
-        }
+        Map<String, String> tooLongKeys = new HashMap<>();
+        tooLongKeys.put("test", "x".repeat(MAX_CHANGESET_TAG_LENGTH + 1));
+        Logging.trace(assertThrows(IllegalArgumentException.class, () -> cs.setKeys(tooLongKeys),
+                "Should have thrown an IllegalArgumentException as we gave a too long value."));
     }
 
     /**

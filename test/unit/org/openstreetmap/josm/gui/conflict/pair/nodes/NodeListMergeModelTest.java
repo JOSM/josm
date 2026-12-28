@@ -3,8 +3,8 @@ package org.openstreetmap.josm.gui.conflict.pair.nodes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
@@ -74,12 +74,8 @@ class NodeListMergeModelTest {
                 break;
             }
             int[] rows = (int[]) object;
-            if (rows.length != 2) {
-                fail("illegal selection range. Either null or not length 2: " + Arrays.toString(rows));
-            }
-            if (rows[0] > rows[1]) {
-                fail("illegal selection range. lower bound > upper bound ");
-            }
+            assertEquals(2, rows.length, "illegal selection range. Either null or not length 2: " + Arrays.toString(rows));
+            assertTrue(rows[0] <= rows[1], "illegal selection range. lower bound > upper bound: " + Arrays.toString(rows));
             for (int j = rows[0]; j <= rows[1]; j++) {
                 assertTrue(model.isSelectedIndex(j), "expected row " + j + " to be selected");
             }
@@ -363,21 +359,8 @@ class NodeListMergeModelTest {
         mergedNodes.add(new Node(11));
         mergedNodes.add(new Node(12));
 
-        try {
-            model.copyMyBeforeCurrent(new int[]{0, 1}, -1);
-            fail("expected IllegalArgumentException");
-        } catch (IllegalArgumentException e) {
-            // OK
-            Logging.trace(e);
-        }
-
-        try {
-            model.copyMyBeforeCurrent(new int[]{0, 1}, 4);
-            fail("expected IllegalArgumentException");
-        } catch (IllegalArgumentException e) {
-            // OK
-            Logging.trace(e);
-        }
+        Logging.trace(assertThrows(IllegalArgumentException.class, () -> model.copyMyBeforeCurrent(new int[]{0, 1}, -1)));
+        Logging.trace(assertThrows(IllegalArgumentException.class, () -> model.copyMyBeforeCurrent(new int[]{0, 1}, 4)));
     }
 
     /* ----------------------------------------------------------------------------- */

@@ -1,8 +1,10 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.data.projection;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -62,14 +64,11 @@ class SwissGridTest {
 
     private void projReferenceTest(final double epsilon) {
         Projection swiss = Projections.getProjectionByCode("EPSG:21781"); // Swiss grid
-        StringBuilder errs = new StringBuilder();
-        for (ProjData pd : data) {
+        assertAll(Arrays.stream(data).map(pd -> () -> {
             EastNorth en2 = swiss.latlon2eastNorth(pd.ll);
-            if (Math.abs(pd.en.east() - en2.east()) > epsilon || Math.abs(pd.en.north() - en2.north()) > epsilon) {
-                errs.append(String.format("%s should be: %s but is: %s%n", pd.name, pd.en, en2));
-            }
-        }
-        assertSame(0, errs.length(), errs::toString);
+            assertEquals(pd.en.east(), en2.east(), epsilon, pd.name + " east");
+            assertEquals(pd.en.north(), en2.north(), epsilon, pd.name + " north");
+        }));
     }
 
     /**
@@ -90,32 +89,32 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en);
         }
-        assertTrue(Math.abs(en.east() - 533112.13) < 0.1, "Lausanne");
-        assertTrue(Math.abs(en.north() - 152227.35) < 0.1, "Lausanne");
+        assertEquals(533112.13, en.east(), 0.1, "Lausanne");
+        assertEquals(152227.35, en.north(), 0.1, "Lausanne");
 
         ll = new LatLon(47.78, 8.58);
         en = ProjectionRegistry.getProjection().latlon2eastNorth(ll);
         if (debug) {
             System.out.println(en);
         }
-        assertTrue(Math.abs(en.east() - 685542.97) < 0.1, "Schafouse");
-        assertTrue(Math.abs(en.north() - 292783.21) < 0.1, "Schafouse");
+        assertEquals(685542.97, en.east(), 0.1, "Schafouse");
+        assertEquals(292783.21, en.north(), 0.1, "Schafouse");
 
         ll = new LatLon(46.58, 10.48);
         en = ProjectionRegistry.getProjection().latlon2eastNorth(ll);
         if (debug) {
             System.out.println(en);
         }
-        assertTrue(Math.abs(en.east() - 833066.95) < 0.1, "Grinson");
-        assertTrue(Math.abs(en.north() - 163265.32) < 0.1, "Grinson");
+        assertEquals(833066.95, en.east(), 0.1, "Grinson");
+        assertEquals(163265.32, en.north(), 0.1, "Grinson");
 
         ll = new LatLon(46.0 + 57.0 / 60 + 3.89813884505 / 3600, 7.0 + 26.0 / 60 + 19.076595154147 / 3600);
         en = ProjectionRegistry.getProjection().latlon2eastNorth(ll);
         if (debug) {
             System.out.println(en);
         }
-        assertTrue(Math.abs(en.east() - 600000.0) < 0.1, "Berne");
-        assertTrue(Math.abs(en.north() - 200000.0) < 0.1, "Berne");
+        assertEquals(600000.0, en.east(), 0.1, "Berne");
+        assertEquals(200000.0, en.north(), 0.1, "Berne");
 
         // http://geodesy.geo.admin.ch/reframe/lv03towgs84?easting=700000&northing=100000
         ll = new LatLon(46.04412093223244, 8.730497366167727);
@@ -123,8 +122,8 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en);
         }
-        assertTrue(Math.abs(en.east() - 700000.0) < 0.1, "Ref");
-        assertTrue(Math.abs(en.north() - 100000.0) < 0.1, "Ref");
+        assertEquals(700000.0, en.east(), 0.1, "Ref");
+        assertEquals(100000.0, en.north(), 0.1, "Ref");
     }
 
     /**
@@ -137,32 +136,32 @@ class SwissGridTest {
         if (debug) {
             System.out.println(ll);
         }
-        assertTrue(Math.abs(ll.lat() - 46.518) < 0.00001, "Lausanne");
-        assertTrue(Math.abs(ll.lon() - 6.567) < 0.00001, "Lausanne");
+        assertEquals(46.518, ll.lat(), 0.00001, "Lausanne");
+        assertEquals(6.567, ll.lon(), 0.00001, "Lausanne");
 
         en = new EastNorth(685542.97, 292783.21);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
         if (debug) {
             System.out.println(ll);
         }
-        assertTrue(Math.abs(ll.lat() - 47.78) < 0.00001, "Schafouse");
-        assertTrue(Math.abs(ll.lon() - 8.58) < 0.00001, "Schafouse");
+        assertEquals(47.78, ll.lat(), 0.00001, "Schafouse");
+        assertEquals(8.58, ll.lon(), 0.00001, "Schafouse");
 
         en = new EastNorth(833066.95, 163265.32);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
         if (debug) {
             System.out.println(ll);
         }
-        assertTrue(Math.abs(ll.lat() - 46.58) < 0.00001, "Grinson");
-        assertTrue(Math.abs(ll.lon() - 10.48) < 0.00001, "Grinson");
+        assertEquals(46.58, ll.lat(), 0.00001, "Grinson");
+        assertEquals(10.48, ll.lon(), 0.00001, "Grinson");
 
         en = new EastNorth(600000.0, 200000.0);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
         if (debug) {
             System.out.println(ll);
         }
-        assertTrue(Math.abs(ll.lat() - (46.0 + 57.0 / 60 + 3.89813884505 / 3600)) < 0.00001, "Berne");
-        assertTrue(Math.abs(ll.lon() - (7.0 + 26.0 / 60 + 19.076595154147 / 3600)) < 0.00001, "Berne");
+        assertEquals(46.0 + 57.0 / 60 + 3.89813884505 / 3600, ll.lat(), 0.00001, "Berne");
+        assertEquals(7.0 + 26.0 / 60 + 19.076595154147 / 3600, ll.lon(), 0.00001, "Berne");
 
         // http://geodesy.geo.admin.ch/reframe/lv03towgs84?easting=700000&northing=100000
         en = new EastNorth(700000.0, 100000.0);
@@ -170,8 +169,8 @@ class SwissGridTest {
         if (debug) {
             System.out.println(ll);
         }
-        assertTrue(Math.abs(ll.lat() - 46.04412093223244) < 0.00001, "Ref");
-        assertTrue(Math.abs(ll.lon() - 8.730497366167727) < 0.00001, "Ref");
+        assertEquals(46.04412093223244, ll.lat(), 0.00001, "Ref");
+        assertEquals(8.730497366167727, ll.lon(), 0.00001, "Ref");
     }
 
     /**
@@ -188,8 +187,8 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en.north() - en2.north());
         }
-        assertTrue(Math.abs(en.east() - en2.east()) < 0.002, "Lausanne");
-        assertTrue(Math.abs(en.north() - en2.north()) < 0.002, "Lausanne");
+        assertEquals(en.east(), en2.east(), 0.002, "Lausanne");
+        assertEquals(en.north(), en2.north(), 0.002, "Lausanne");
 
         en = new EastNorth(685544.16, 292782.91);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
@@ -200,8 +199,8 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en.north() - en2.north());
         }
-        assertTrue(Math.abs(en.east() - en2.east()) < 0.002, "Schafouse");
-        assertTrue(Math.abs(en.north() - en2.north()) < 0.002, "Schafouse");
+        assertEquals(en.east(), en2.east(), 0.002, "Schafouse");
+        assertEquals(en.north(), en2.north(), 0.002, "Schafouse");
 
         en = new EastNorth(833068.04, 163265.39);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
@@ -212,8 +211,8 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en.north() - en2.north());
         }
-        assertTrue(Math.abs(en.east() - en2.east()) < 0.002, "Grinson");
-        assertTrue(Math.abs(en.north() - en2.north()) < 0.002, "Grinson");
+        assertEquals(en.east(), en2.east(), 0.002, "Grinson");
+        assertEquals(en.north(), en2.north(), 0.002, "Grinson");
 
         en = new EastNorth(600000.0, 200000.0);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
@@ -224,8 +223,8 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en.north() - en2.north());
         }
-        assertTrue(Math.abs(en.east() - en2.east()) < 0.002, "Berne");
-        assertTrue(Math.abs(en.north() - en2.north()) < 0.002, "Berne");
+        assertEquals(en.east(), en2.east(), 0.002, "Berne");
+        assertEquals(en.north(), en2.north(), 0.002, "Berne");
 
         en = new EastNorth(700000.0, 100000.0);
         ll = ProjectionRegistry.getProjection().eastNorth2latlon(en);
@@ -236,7 +235,7 @@ class SwissGridTest {
         if (debug) {
             System.out.println(en.north() - en2.north());
         }
-        assertTrue(Math.abs(en.east() - en2.east()) < 0.002, "Ref");
-        assertTrue(Math.abs(en.north() - en2.north()) < 0.002, "Ref");
+        assertEquals(en.east(), en2.east(), 0.002, "Ref");
+        assertEquals(en.north(), en2.north(), 0.002, "Ref");
     }
 }

@@ -197,10 +197,10 @@ class WMTSTileSourceTest {
         TemplatedTMSTileSource verifier = new TemplatedTMSTileSource(testImageryTMS);
         int result = testSource.getTileXMax(zoom);
         int expected = verifier.getTileXMax(zoom + zoomOffset);
-        assertTrue(Math.abs(result - expected) < 5, "TileXMax expected: " + expected + " got: " + result);
+        assertEquals(expected, result, 4, "TileXMax");
         result = testSource.getTileYMax(zoom);
         expected = verifier.getTileYMax(zoom + zoomOffset);
-        assertTrue(Math.abs(result - expected) < 5, "TileYMax expected: " + expected + " got: " + result);
+        assertEquals(expected, result, 4, "TileYMax");
     }
 
     @Test
