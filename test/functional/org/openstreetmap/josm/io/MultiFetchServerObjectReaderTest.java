@@ -273,7 +273,7 @@ class MultiFetchServerObjectReaderTest {
             Relation r2 = (Relation) ds.getPrimitiveById(r1);
             assertNotNull(r2);
             assertEquals(r2.getMembersCount(), r1.getMembersCount());
-            assertEquals(r1.get("name"), r2.get("name"));
+            assertEquals(r2.get("name"), r1.get("name"));
         }
         assertTrue(reader.getMissingPrimitives().isEmpty());
     }

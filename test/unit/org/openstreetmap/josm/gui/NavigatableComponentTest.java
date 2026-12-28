@@ -117,8 +117,8 @@ class NavigatableComponentTest {
         component.zoomTo(new LatLon(10, 10));
         Point2D shouldBeCenter = component.getPoint2D(new LatLon(10, 10));
         // 0.5 pixel tolerance, see isAfterZoom
-        assertEquals(shouldBeCenter.getX(), WIDTH / 2., 0.5);
-        assertEquals(shouldBeCenter.getY(), HEIGHT / 2., 0.5);
+        assertEquals(WIDTH / 2., shouldBeCenter.getX(), 0.5);
+        assertEquals(HEIGHT / 2., shouldBeCenter.getY(), 0.5);
     }
 
     /**

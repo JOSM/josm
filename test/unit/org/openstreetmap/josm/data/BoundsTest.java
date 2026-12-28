@@ -39,14 +39,14 @@ class BoundsTest {
         assertTrue(b3.intersects(b2));
 
         b3.extend(b1);
-        assertEquals(b3, new Bounds(0, 170, 90, -170));
+        assertEquals(new Bounds(0, 170, 90, -170), b3);
         assertTrue(b1.intersects(b3));
         assertTrue(b3.intersects(b1));
         assertTrue(b2.intersects(b3));
         assertTrue(b3.intersects(b2));
 
         b3.extend(LatLon.ZERO);
-        assertEquals(b3, new Bounds(0, 0, 90, -170));
+        assertEquals(new Bounds(0, 0, 90, -170), b3);
     }
 
     private static void doTestConstructorNominal(Bounds b) {

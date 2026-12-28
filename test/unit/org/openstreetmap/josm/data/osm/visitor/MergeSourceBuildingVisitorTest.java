@@ -53,7 +53,7 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = hull.getPrimitiveById(1, OsmPrimitiveType.NODE);
         assertNotNull(p);
-        assertEquals(p.getClass(), Node.class);
+        assertEquals(Node.class, p.getClass());
 
         p = hull.getPrimitiveById(3, OsmPrimitiveType.NODE);
         assertNull(p);
@@ -86,15 +86,15 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = hull.getPrimitiveById(1, OsmPrimitiveType.NODE);
         assertNotNull(p);
-        assertEquals(p.getClass(), Node.class);
+        assertEquals(Node.class, p.getClass());
 
         p = hull.getPrimitiveById(2, OsmPrimitiveType.NODE);
         assertNotNull(p);
-        assertEquals(p.getClass(), Node.class);
+        assertEquals(Node.class, p.getClass());
 
         p = hull.getPrimitiveById(3, OsmPrimitiveType.WAY);
         assertNotNull(p);
-        assertEquals(p.getClass(), Way.class);
+        assertEquals(Way.class, p.getClass());
     }
 
     @Test
@@ -118,15 +118,15 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = hull.getPrimitiveById(1, OsmPrimitiveType.NODE);
         assertNotNull(p);
-        assertEquals(p.getClass(), Node.class);
+        assertEquals(Node.class, p.getClass());
 
         p = hull.getPrimitiveById(2, OsmPrimitiveType.NODE);
         assertNotNull(p);
-        assertEquals(p.getClass(), Node.class);
+        assertEquals(Node.class, p.getClass());
 
         p = hull.getPrimitiveById(3, OsmPrimitiveType.WAY);
         assertNotNull(p);
-        assertEquals(p.getClass(), Way.class);
+        assertEquals(Way.class, p.getClass());
     }
 
     @Test
@@ -143,7 +143,7 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = hull.getPrimitiveById(3, OsmPrimitiveType.WAY);
         assertNotNull(p);
-        assertEquals(p.getClass(), Way.class);
+        assertEquals(Way.class, p.getClass());
         assertTrue(p.isIncomplete());
     }
 
@@ -179,7 +179,7 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = hull.getPrimitiveById(1, OsmPrimitiveType.RELATION);
         assertNotNull(p);
-        assertEquals(p.getClass(), Relation.class);
+        assertEquals(Relation.class, p.getClass());
 
         Way w = (Way) hull.getPrimitiveById(30, OsmPrimitiveType.WAY);
         assertNotNull(w);
@@ -237,7 +237,7 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = hull.getPrimitiveById(1, OsmPrimitiveType.RELATION);
         assertNotNull(p);
-        assertEquals(p.getClass(), Relation.class);
+        assertEquals(Relation.class, p.getClass());
 
         Way w = (Way) hull.getPrimitiveById(30, OsmPrimitiveType.WAY);
         assertNotNull(w);
@@ -304,7 +304,7 @@ class MergeSourceBuildingVisitorTest {
 
         OsmPrimitive p = lookupByName(hull.getRelations(), "r1");
         assertNotNull(p);
-        assertEquals(p.getClass(), Relation.class);
+        assertEquals(Relation.class, p.getClass());
 
         Way w = (Way) lookupByName(hull.getWays(), "w30");
         assertNotNull(w);

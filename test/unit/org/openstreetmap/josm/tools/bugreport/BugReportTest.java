@@ -82,7 +82,7 @@ class BugReportTest {
     void testIntercept() {
         IOException base = new IOException("test");
         ReportedException intercepted = interceptInChildMethod(base);
-        assertEquals(intercepted.getCause(), base);
+        assertEquals(base, intercepted.getCause());
 
         StringWriter out = new StringWriter();
         intercepted.printReportDataTo(new PrintWriter(out));

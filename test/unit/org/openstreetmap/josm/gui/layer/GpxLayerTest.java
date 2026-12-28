@@ -94,7 +94,7 @@ public class GpxLayerTest {
 
         assertEquals("foo", layer.getName());
         assertFalse(layer.isLocalFile());
-        assertEquals(layer.getColor(), Color.RED);
+        assertEquals(Color.RED, layer.getColor());
         assertEquals("<html>1 track (0 segments), 0 routes, 0 waypoints<br>Length: < 0.01 m<br></html>", layer.getToolTipText());
 
         GpxLayer layer2 = new GpxLayer(new GpxData(), "bar", true);

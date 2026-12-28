@@ -267,12 +267,12 @@ class TagConflictResolutionUtilTest {
         void testComputeScoreFromValue() {
             for (AutomaticChoice resolver: differentlyConstructed(new AutomaticChoice(
                     "random key", "random group", "random description", false, ".*valueToMatch", "Score$0\\1"))) {
-                assertEquals(resolver.computeScoreFromValue(".*valueToMatch"), "Score$0\\1");
+                assertEquals("Score$0\\1", resolver.computeScoreFromValue(".*valueToMatch"));
             }
             for (AutomaticChoice resolver: differentlyConstructed(new AutomaticChoice(
                     "", "", "", true, "test([ab].*)", "ok $1"))) {
-                assertEquals(resolver.computeScoreFromValue("testa"), "ok a");
-                assertEquals(resolver.computeScoreFromValue("testb129"), "ok b129");
+                assertEquals("ok a", resolver.computeScoreFromValue("testa"));
+                assertEquals("ok b129", resolver.computeScoreFromValue("testb129"));
             }
         }
 
@@ -286,7 +286,7 @@ class TagConflictResolutionUtilTest {
                 // Should not raise exception if the resolver.isRexEx == false:
                 assertTrue(resolver.matchesValue("invalidregex.(]"));
                 assertFalse(resolver.matchesValue("test"));
-                assertEquals(resolver.computeScoreFromValue("invalidregex.(]"), "InvalidScore$0\\1$-4");
+                assertEquals("InvalidScore$0\\1$-4", resolver.computeScoreFromValue("invalidregex.(]"));
             }
             // Should not raise exception if isRexEx, invalid regex but only constructed:
             for (AutomaticChoice resolver: differentlyConstructed(new AutomaticChoice(
@@ -359,9 +359,9 @@ class TagConflictResolutionUtilTest {
             groups = AutomaticChoiceGroup.groupChoices(Arrays.asList(choiceKey1Group1, choiceKey1Group1bis));
             assertEquals(1, groups.size());
             AutomaticChoiceGroup group1 = groups.iterator().next();
-            assertEquals(group1.key, choiceKey1Group1.key);
-            assertEquals(group1.group, choiceKey1Group1.group);
-            assertEquals(new HashSet<>(group1.choices), new HashSet<>(Arrays.asList(choiceKey1Group1, choiceKey1Group1bis)));
+            assertEquals(choiceKey1Group1.key, group1.key);
+            assertEquals(choiceKey1Group1.group, group1.group);
+            assertEquals(new HashSet<>(Arrays.asList(choiceKey1Group1, choiceKey1Group1bis)), new HashSet<>(group1.choices));
 
             groups = AutomaticChoiceGroup.groupChoices(Arrays.asList(
                 choiceKey1Group1, choiceKey1Group1bis, choiceKey1Group2, choiceKey1Group2bis,
@@ -406,16 +406,16 @@ class TagConflictResolutionUtilTest {
             AutomaticChoiceGroup group = new AutomaticChoiceGroup(
                     choiceKey1Group1.key, choiceKey1Group1.group, choiceKey1Group1.isRegex,
                     Arrays.asList(choiceKey1Group1, choiceKey1Group1bis));
-            assertEquals(group.resolve(newHashSet(choiceKey1Group1.value)), choiceKey1Group1.value);
-            assertEquals(group.resolve(newHashSet(choiceKey1Group1.value, choiceKey1Group1bis.value)), choiceKey1Group1bis.value);
+            assertEquals(choiceKey1Group1.value, group.resolve(newHashSet(choiceKey1Group1.value)));
+            assertEquals(choiceKey1Group1bis.value, group.resolve(newHashSet(choiceKey1Group1.value, choiceKey1Group1bis.value)));
             assertNull(group.resolve(newHashSet("random", choiceKey1Group1.value, choiceKey1Group1bis.value)));
 
             group = new AutomaticChoiceGroup(
                     choiceKey2Group1.key, choiceKey2Group2.group, choiceKey2Group2.isRegex,
                     Arrays.asList(choiceKey2Group2, choiceKey2Group2bis));
-            assertEquals(group.resolve(newHashSet("value1")), "value1");
-            assertEquals(group.resolve(newHashSet("value1Z", "value2A")), "value1Z");
-            assertEquals(group.resolve(newHashSet("value1A", "value2Z")), "value2Z");
+            assertEquals("value1", group.resolve(newHashSet("value1")));
+            assertEquals("value1Z", group.resolve(newHashSet("value1Z", "value2A")));
+            assertEquals("value2Z", group.resolve(newHashSet("value1A", "value2Z")));
             assertNull(group.resolve(newHashSet("value1Z", "value2A", "other not matched value")));
         }
     }

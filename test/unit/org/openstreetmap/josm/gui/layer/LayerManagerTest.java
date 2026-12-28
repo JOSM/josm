@@ -200,11 +200,11 @@ public class LayerManagerTest {
         };
 
         layerManager.addLayer(layer1);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer1));
+        assertEquals(Arrays.asList(layer1), layerManager.getLayers());
         layerManager.addLayer(layer2);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer2, layer1));
+        assertEquals(Arrays.asList(layer2, layer1), layerManager.getLayers());
         layerManager.addLayer(layer3);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer2, layer3, layer1));
+        assertEquals(Arrays.asList(layer2, layer3, layer1), layerManager.getLayers());
 
         // event
         TestLayer layer4 = new TestLayer();
@@ -258,12 +258,12 @@ public class LayerManagerTest {
         TestLayer layer2 = new TestLayer();
         layerManager.addLayer(layer1);
         layerManager.addLayer(layer2);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer1, layer2));
+        assertEquals(Arrays.asList(layer1, layer2), layerManager.getLayers());
 
         CapturingLayerChangeListener l = new CapturingLayerChangeListener();
         layerManager.addLayerChangeListener(l);
         layerManager.removeLayer(layer2);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer1));
+        assertEquals(Arrays.asList(layer1), layerManager.getLayers());
 
         assertNull(l.layerAdded);
         assertSame(layer2, l.layerRemoved.getRemovedLayer());
@@ -279,15 +279,15 @@ public class LayerManagerTest {
         TestLayer layer2 = new TestLayer();
         layerManager.addLayer(layer1);
         layerManager.addLayer(layer2);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer1, layer2));
+        assertEquals(Arrays.asList(layer1, layer2), layerManager.getLayers());
 
         layerManager.moveLayer(layer2, 0);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer2, layer1));
+        assertEquals(Arrays.asList(layer2, layer1), layerManager.getLayers());
 
         CapturingLayerChangeListener l = new CapturingLayerChangeListener();
         layerManager.addLayerChangeListener(l);
         layerManager.moveLayer(layer2, 1);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer1, layer2));
+        assertEquals(Arrays.asList(layer1, layer2), layerManager.getLayers());
 
         assertNull(l.layerAdded);
         assertNull(l.layerRemoved);
@@ -295,7 +295,7 @@ public class LayerManagerTest {
 
         // This should not change anything and not fire any event
         layerManager.moveLayer(layer2, 1);
-        assertEquals(layerManager.getLayers(), Arrays.asList(layer1, layer2));
+        assertEquals(Arrays.asList(layer1, layer2), layerManager.getLayers());
     }
 
     /**
@@ -353,7 +353,7 @@ public class LayerManagerTest {
         layerManager.addLayer(new TestLayer());
         layerManager.addLayer(layer2);
 
-        assertEquals(layerManager.getLayersOfType(TestLayer2.class), Arrays.asList(layer1, layer2));
+        assertEquals(Arrays.asList(layer1, layer2), layerManager.getLayersOfType(TestLayer2.class));
     }
 
     /**

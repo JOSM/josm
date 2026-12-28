@@ -148,7 +148,7 @@ class CreateMultipolygonActionTest {
             Relation old = (Relation) ds.getPrimitiveById(580092, OsmPrimitiveType.RELATION);
             assertEquals(3, old.getMembersCount());
             Relation mp = createMultipolygon(ds.getWays(), "type:way", old, true);
-            assertEquals(mp.getPrimitiveId(), old.getPrimitiveId());
+            assertEquals(old.getPrimitiveId(), mp.getPrimitiveId());
             assertEquals(2, mp.getMembersCount());
         } finally {
             MainApplication.getLayerManager().removeLayer(layer);

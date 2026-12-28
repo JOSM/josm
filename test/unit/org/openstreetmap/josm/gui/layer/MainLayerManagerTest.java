@@ -149,12 +149,12 @@ class MainLayerManagerTest extends LayerManagerTest {
         assertNull(listener2.lastEvent.getPreviousDataLayer());
 
         layerManagerWithActive.setActiveLayer(layer1);
-        assertSame(listener2.lastEvent.getPreviousActiveLayer(), layer2);
-        assertSame(listener2.lastEvent.getPreviousDataLayer(), layer2);
+        assertSame(layer2, listener2.lastEvent.getPreviousActiveLayer());
+        assertSame(layer2, listener2.lastEvent.getPreviousDataLayer());
 
         layerManagerWithActive.setActiveLayer(layer2);
-        assertSame(listener2.lastEvent.getPreviousActiveLayer(), layer1);
-        assertSame(listener2.lastEvent.getPreviousDataLayer(), layer2);
+        assertSame(layer1, listener2.lastEvent.getPreviousActiveLayer());
+        assertSame(layer2, listener2.lastEvent.getPreviousDataLayer());
     }
 
     /**

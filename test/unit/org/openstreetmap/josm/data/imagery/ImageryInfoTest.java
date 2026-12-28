@@ -65,9 +65,9 @@ class ImageryInfoTest {
         MultiMap<String, String> expect = new MultiMap<>();
         expect.put("ETag", "foo");
         expect.put("ETag", "bar");
-        assertEquals(info.noTileHeaders, expect);
+        assertEquals(expect, info.noTileHeaders);
         final Set<String> eTag = info.noTileHeaders.get("ETag");
-        assertEquals(eTag, new HashSet<>(Arrays.asList("foo", "bar")));
+        assertEquals(new HashSet<>(Arrays.asList("foo", "bar")), eTag);
     }
 
     /**
@@ -78,6 +78,6 @@ class ImageryInfoTest {
         final ImageryInfo.ImageryPreferenceEntry info = StructUtils.deserializeStruct(
                 Collections.singletonMap("noTileHeaders", "{\"ETag\":\"foo-and-bar\"}"), ImageryInfo.ImageryPreferenceEntry.class);
         final Set<String> eTag = info.noTileHeaders.get("ETag");
-        assertEquals(eTag, Collections.singleton("foo-and-bar"));
+        assertEquals(Collections.singleton("foo-and-bar"), eTag);
     }
 }

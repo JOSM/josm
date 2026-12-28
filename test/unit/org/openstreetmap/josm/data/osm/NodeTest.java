@@ -69,7 +69,7 @@ class NodeTest {
         assertEquals(box1, box2);
         box1.add(n3.getCoor());
         assertTrue(box1.isValid());
-        assertEquals(box1.getCenter(), new LatLon(15, 15));
+        assertEquals(new LatLon(15, 15), box1.getCenter());
     }
 
     /**

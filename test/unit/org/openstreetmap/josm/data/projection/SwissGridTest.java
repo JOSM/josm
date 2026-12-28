@@ -69,7 +69,7 @@ class SwissGridTest {
                 errs.append(String.format("%s should be: %s but is: %s%n", pd.name, pd.en, en2));
             }
         }
-        assertSame(errs.length(), 0, errs::toString);
+        assertSame(0, errs.length(), errs::toString);
     }
 
     /**

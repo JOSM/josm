@@ -140,7 +140,7 @@ class DataSetMergerTest {
         Node n2 = (Node) my.getPrimitiveById(1, OsmPrimitiveType.NODE);
         assertTrue(visitor.getConflicts().isEmpty());
         assertSame(n, n2); // make sure the merged node is still the original node
-        assertSame(n2.getDataSet(), my);
+        assertSame(my, n2.getDataSet());
         assertEquals(1, n2.getId());
         assertEquals(2, n2.getVersion());
         assertFalse(n2.isModified());
@@ -182,7 +182,7 @@ class DataSetMergerTest {
         assertEquals(1, visitor.getConflicts().size());
         assertSame(n, n2);
         assertNotSame(n1, n2);
-        assertSame(n1.getDataSet(), their);
+        assertSame(their, n1.getDataSet());
     }
 
     /**
@@ -215,7 +215,7 @@ class DataSetMergerTest {
         assertEquals(1, visitor.getConflicts().size());
         assertSame(n, n2);
         assertNotSame(n1, n2);
-        assertSame(n1.getDataSet(), their);
+        assertSame(their, n1.getDataSet());
     }
 
     /**
@@ -241,8 +241,8 @@ class DataSetMergerTest {
         assertEquals(0, visitor.getConflicts().size());
         assertTrue(n2.isVisible());
         assertSame(n, n2);
-        assertSame(n.getDataSet(), my);
-        assertSame(n1.getDataSet(), their);
+        assertSame(my, n.getDataSet());
+        assertSame(their, n1.getDataSet());
     }
 
     /**
@@ -264,8 +264,8 @@ class DataSetMergerTest {
         visitor.merge();
 
         assertEquals(0, visitor.getConflicts().size());
-        assertSame(n.getDataSet(), my);
-        assertSame(n1.getDataSet(), their);
+        assertSame(my, n.getDataSet());
+        assertSame(their, n1.getDataSet());
     }
 
     /**
@@ -288,7 +288,7 @@ class DataSetMergerTest {
 
         assertEquals(0, visitor.getConflicts().size());
         Node n2 = (Node) my.getNodes().toArray()[0];
-        assertSame(n2, n);
+        assertSame(n, n2);
         assertTrue(n2.isDeleted());
     }
 
@@ -328,9 +328,9 @@ class DataSetMergerTest {
         assertEquals("value1", n2.get("key1"));
         assertEquals(n1.getRawTimestamp(), n2.getRawTimestamp());
         assertEquals(theirUser, n2.getUser());
-        assertSame(n2, n);
-        assertNotSame(n2, n1);
-        assertSame(n2.getDataSet(), my);
+        assertSame(n, n2);
+        assertNotSame(n1, n2);
+        assertSame(my, n2.getDataSet());
     }
 
     /**
@@ -359,7 +359,7 @@ class DataSetMergerTest {
         assertEquals("value1", n2.get("key1"));
         assertEquals(n1.getRawTimestamp(), n2.getRawTimestamp());
         assertFalse(n2.isIncomplete());
-        assertSame(n2, n);
+        assertSame(n, n2);
     }
 
     /**
@@ -423,13 +423,13 @@ class DataSetMergerTest {
         assertEquals(2, merged.getNodesCount());
         assertEquals(1, merged.getNode(0).getId());
         assertEquals(2, merged.getNode(1).getId());
-        assertSame(merged, myWay);
-        assertSame(merged.getDataSet(), my);
+        assertSame(myWay, merged);
+        assertSame(my, merged.getDataSet());
 
         Node mergedNode = (Node) my.getPrimitiveById(1, OsmPrimitiveType.NODE);
-        assertSame(mergedNode, n1);
+        assertSame(n1, mergedNode);
         mergedNode = (Node) my.getPrimitiveById(2, OsmPrimitiveType.NODE);
-        assertSame(mergedNode, n2);
+        assertSame(n2, mergedNode);
 
         assertFalse(merged.isModified());
     }
@@ -497,9 +497,9 @@ class DataSetMergerTest {
         assertEquals(2, merged.getNode(2).getId());
         assertEquals("value1", merged.getNode(2).get("key1"));
 
-        assertSame(merged.getNode(0), n1);
-        assertNotSame(merged.getNode(1), n5); // must be a clone of the original node in their
-        assertSame(merged.getNode(2), n2);
+        assertSame(n1, merged.getNode(0));
+        assertNotSame(n5, merged.getNode(1)); // must be a clone of the original node in their
+        assertSame(n2, merged.getNode(2));
 
         assertFalse(merged.isModified());  // the target wasn't modified before merging, it mustn't be after merging
     }
@@ -660,9 +660,9 @@ class DataSetMergerTest {
         assertEquals("their", merged.getUser().getName());
         assertEquals(1111, merged.getUser().getId());
         assertEquals(theirWay.getRawTimestamp(), merged.getRawTimestamp());
-        assertSame(merged, myWay);
-        assertSame(merged.getNode(0), n1);
-        assertSame(merged.getNode(1), n2);
+        assertSame(myWay, merged);
+        assertSame(n1, merged.getNode(0));
+        assertSame(n2, merged.getNode(1));
 
         assertFalse(merged.isModified());
     }
@@ -713,9 +713,9 @@ class DataSetMergerTest {
         assertEquals("their", merged.getUser().getName());
         assertEquals(1111, merged.getUser().getId());
         assertEquals(theirWay.getRawTimestamp(), merged.getRawTimestamp());
-        assertSame(merged, myWay);
-        assertSame(merged.getNode(0), n1);
-        assertSame(merged.getNode(1), n2);
+        assertSame(myWay, merged);
+        assertSame(n1, merged.getNode(0));
+        assertSame(n2, merged.getNode(1));
 
         assertFalse(merged.isModified());
     }

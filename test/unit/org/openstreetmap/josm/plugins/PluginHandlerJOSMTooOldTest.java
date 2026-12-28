@@ -157,10 +157,10 @@ class PluginHandlerJOSMTooOldTest {
 
         assertEquals(2, updatedPlugins.size());
 
-        assertEquals(updatedPlugins.get(0).name, "baz_plugin");
+        assertEquals("baz_plugin", updatedPlugins.get(0).name);
         assertEquals("7", updatedPlugins.get(0).localversion);
 
-        assertEquals(updatedPlugins.get(1).name, "dummy_plugin");
+        assertEquals("dummy_plugin", updatedPlugins.get(1).name);
         assertEquals("31772", updatedPlugins.get(1).localversion);
 
         assertFalse(targetDummyJarNew.exists());
@@ -173,9 +173,9 @@ class PluginHandlerJOSMTooOldTest {
         pluginServerRule.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/plugin/dummy_plugin.v31772.jar")));
         pluginServerRule.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/plugin/baz_plugin.v7.jar")));
 
-        assertEquals(Config.getPref().getInt("pluginmanager.version", 111), 6000);
+        assertEquals(6000, Config.getPref().getInt("pluginmanager.version", 111));
         // not mocking the time so just check it's not its original value
-        assertNotEquals(Config.getPref().get("pluginmanager.lastupdate", "999"), "999");
+        assertNotEquals("999", Config.getPref().get("pluginmanager.lastupdate", "999"));
     }
 
     /**
@@ -227,10 +227,10 @@ class PluginHandlerJOSMTooOldTest {
 
         assertEquals(2, updatedPlugins.size());
 
-        assertEquals(updatedPlugins.get(0).name, "baz_plugin");
+        assertEquals("baz_plugin", updatedPlugins.get(0).name);
         assertEquals("7", updatedPlugins.get(0).localversion);
 
-        assertEquals(updatedPlugins.get(1).name, "dummy_plugin");
+        assertEquals("dummy_plugin", updatedPlugins.get(1).name);
         assertEquals("31701", updatedPlugins.get(1).localversion);
 
         assertFalse(targetDummyJarNew.exists());
@@ -244,8 +244,8 @@ class PluginHandlerJOSMTooOldTest {
         pluginServerRule.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/plugin/baz_plugin.v7.jar")));
 
         // shouldn't have been updated
-        assertEquals(Config.getPref().getInt("pluginmanager.version", 111), 999);
-        assertEquals(Config.getPref().get("pluginmanager.lastupdate", "999"), "999");
+        assertEquals(999, Config.getPref().getInt("pluginmanager.version", 111));
+        assertEquals("999", Config.getPref().get("pluginmanager.lastupdate", "999"));
     }
 
     /**
@@ -282,7 +282,7 @@ class PluginHandlerJOSMTooOldTest {
         assertEquals(1, updatedPlugins.size());
 
         // questionably correct
-        assertEquals(updatedPlugins.get(0).name, "baz_plugin");
+        assertEquals("baz_plugin", updatedPlugins.get(0).name);
         assertEquals("7", updatedPlugins.get(0).localversion);
 
         assertFalse(targetBazJarNew.exists());
@@ -295,8 +295,8 @@ class PluginHandlerJOSMTooOldTest {
         pluginServerRule.verify(1, WireMock.getRequestedFor(WireMock.urlEqualTo("/plugin/baz_plugin.v7.jar")));
 
         // should have been updated
-        assertEquals(Config.getPref().getInt("pluginmanager.version", 111), 6000);
-        assertNotEquals(Config.getPref().get("pluginmanager.lastupdate", "999"), "999");
+        assertEquals(6000, Config.getPref().getInt("pluginmanager.version", 111));
+        assertNotEquals("999", Config.getPref().get("pluginmanager.lastupdate", "999"));
     }
 
     /**

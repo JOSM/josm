@@ -24,7 +24,7 @@ class GettingStartedTest {
     void testImageReplacement() throws IOException {
         final String motd = new GettingStarted.MotdContent().updateIfRequiredString();
         // assuming that the MOTD contains one image included, fixImageLinks changes the HTML string
-        assertNotEquals(GettingStarted.fixImageLinks(motd), motd);
+        assertNotEquals(motd, GettingStarted.fixImageLinks(motd));
     }
 
     /**
@@ -34,6 +34,6 @@ class GettingStartedTest {
     void testImageReplacementStatic() {
         final String html = "the download button <img src=\"/browser/trunk/resources/images/download.svg?format=raw\" " +
                 "alt=\"source:trunk/resources/images/download.svg\" title=\"source:trunk/resources/images/download.svg\" />.";
-        assertNotEquals(GettingStarted.fixImageLinks(html), html);
+        assertNotEquals(html, GettingStarted.fixImageLinks(html));
     }
 }

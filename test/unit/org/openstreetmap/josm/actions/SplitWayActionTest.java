@@ -64,7 +64,7 @@ final class SplitWayActionTest {
         assertTrue(dataSet.getWays().contains(w1), "Unselected ways disappear during split action.");
         assertSame(3, w1.getNodesCount(), "Unselected way seems to have change during split action.");
         for (int i = 0; i < 3; i++) {
-            assertSame(w1.getNode(i), w1NodesArray[i], "Node change in unselected way during split action.");
+            assertSame(w1NodesArray[i], w1.getNode(i), "Node change in unselected way during split action.");
         }
     }
 

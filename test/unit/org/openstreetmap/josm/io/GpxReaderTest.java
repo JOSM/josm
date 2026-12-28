@@ -79,7 +79,7 @@ public class GpxReaderTest {
         e.put("lines.arrows", "true");
         e.put("colormode.dynamic-range", "true");
         e.put("colors", "0");
-        assertEquals(data.getLayerPrefs(), e);
+        assertEquals(e, data.getLayerPrefs());
     }
 
     /**

@@ -66,9 +66,9 @@ class SessionReaderTest {
     void testReadOsm() throws IOException, IllegalDataException {
         for (String file : new String[]{"osm.jos", "osm.joz"}) {
             List<Layer> layers = testRead(file);
-            assertEquals(layers.size(), 1);
+            assertEquals(1, layers.size());
             OsmDataLayer osm = assertInstanceOf(OsmDataLayer.class, layers.get(0));
-            assertEquals(osm.getName(), "OSM layer name");
+            assertEquals("OSM layer name", osm.getName());
         }
     }
 
@@ -81,9 +81,9 @@ class SessionReaderTest {
     void testReadGpx() throws IOException, IllegalDataException {
         for (String file : new String[]{"gpx.jos", "gpx.joz", "nmea.jos"}) {
             List<Layer> layers = testRead(file);
-            assertEquals(layers.size(), 1);
+            assertEquals(1, layers.size());
             GpxLayer gpx = assertInstanceOf(GpxLayer.class, layers.get(0));
-            assertEquals(gpx.getName(), "GPX layer name");
+            assertEquals("GPX layer name", gpx.getName());
         }
     }
 
@@ -95,7 +95,7 @@ class SessionReaderTest {
     @Test
     void testReadGpxAndMarker() throws IOException, IllegalDataException {
         List<Layer> layers = testRead("gpx_markers.joz");
-        assertEquals(layers.size(), 2);
+        assertEquals(2, layers.size());
         GpxLayer gpx = null;
         MarkerLayer marker = null;
         for (Layer layer : layers) {
@@ -107,8 +107,8 @@ class SessionReaderTest {
         }
         assertNotNull(gpx);
         assertNotNull(marker);
-        assertEquals(gpx.getName(), "GPX layer name");
-        assertEquals(marker.getName(), "Marker layer name");
+        assertEquals("GPX layer name", gpx.getName());
+        assertEquals("Marker layer name", marker.getName());
         assertEquals(1.0, gpx.getOpacity());
         assertEquals(0.5, marker.getOpacity());
         assertEquals(new Color(0x204060), gpx.getColor());
@@ -123,7 +123,7 @@ class SessionReaderTest {
     @Test
     void testReadImage() throws IOException, IllegalDataException {
         final List<Layer> layers = testRead("bing.jos");
-        assertEquals(layers.size(), 1);
+        assertEquals(1, layers.size());
         assertInstanceOf(ImageryLayer.class, layers.get(0));
         final AbstractTileSourceLayer<?> image = (AbstractTileSourceLayer<?>) layers.get(0);
         assertEquals("Bing aerial imagery", image.getName());
@@ -145,7 +145,7 @@ class SessionReaderTest {
             }
         }
         final List<Layer> layers = testRead("notes.joz");
-        assertEquals(layers.size(), 1);
+        assertEquals(1, layers.size());
         final NoteLayer layer = assertInstanceOf(NoteLayer.class, layers.get(0));
         assertEquals("Notes", layer.getName());
         assertEquals(174, layer.getNoteData().getNotes().size());

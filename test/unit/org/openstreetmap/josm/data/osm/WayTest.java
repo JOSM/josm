@@ -44,7 +44,7 @@ class WayTest {
         assertTrue(way.getBBox().isValid());
         way.setNodes(Arrays.asList(n1, n2));
         assertTrue(way.getBBox().isValid());
-        assertEquals(way.getBBox(), new BBox(10, 10));
+        assertEquals(new BBox(10, 10), way.getBBox());
     }
 
     /**

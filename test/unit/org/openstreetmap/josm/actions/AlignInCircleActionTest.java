@@ -232,7 +232,7 @@ final class AlignInCircleActionTest {
         }
 
         assertNotNull(firstAfter);
-        assertEquals(firstAfter.getNodesCount(), firstBefore.getNodesCount());
+        assertEquals(firstBefore.getNodesCount(), firstAfter.getNodesCount());
         for (int i = 0; i < firstAfter.getNodesCount(); i++) {
             Node bn = firstBefore.getNode(i);
             Node an = firstAfter.getNode(i);
@@ -241,7 +241,7 @@ final class AlignInCircleActionTest {
         }
 
         assertNotNull(secondAfter);
-        assertEquals(secondAfter.getNodesCount(), secondBefore.getNodesCount());
+        assertEquals(secondBefore.getNodesCount(), secondAfter.getNodesCount());
         for (int i = 0; i < secondAfter.getNodesCount(); i++) {
             Node bn = secondBefore.getNode(i);
             Node an = secondAfter.getNode(i);

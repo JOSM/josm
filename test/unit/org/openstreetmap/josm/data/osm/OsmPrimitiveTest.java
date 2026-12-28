@@ -135,8 +135,8 @@ class OsmPrimitiveTest {
         dataSet.addPrimitive(w1);
         new Way(w1);
 
-        assertEquals(n.getReferrers().size(), 1);
-        assertEquals(n.getReferrers().get(0), w1);
+        assertEquals(1, n.getReferrers().size());
+        assertEquals(w1, n.getReferrers().get(0));
     }
 
     @Test
