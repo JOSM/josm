@@ -251,7 +251,6 @@ class LoggingTest {
         Logging.clearLastErrorAndWarnings();
         Logging.error("x");
         assertFalse(Logging.getLastErrorAndWarnings().isEmpty());
-        assertFalse(Logging.getLastErrorAndWarnings().isEmpty());
         Logging.clearLastErrorAndWarnings();
         assertTrue(Logging.getLastErrorAndWarnings().isEmpty());
     }

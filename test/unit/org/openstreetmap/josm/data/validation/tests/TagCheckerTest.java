@@ -177,7 +177,7 @@ class TagCheckerTest {
     void testContainsRemoveUnwantedNonprintingControlCharacters() {
         // Check empty string is handled
         doTestUnwantedNonprintingControlCharacters("", Assertions::assertFalse, "");
-        // Check 65 ASCII control characters are removed, except new lines
+        // Check ASCII control characters (0x00-0x1F, 0x7F) are removed, except new lines
         for (char c = 0x0; c < 0x20; c++) {
             if (c != '\r' && c != '\n') {
                 doTestUnwantedNonprintingControlCharacters(Character.toString(c));

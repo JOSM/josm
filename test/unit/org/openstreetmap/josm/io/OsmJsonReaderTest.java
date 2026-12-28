@@ -35,7 +35,7 @@ import org.openstreetmap.josm.tools.ExceptionUtil;
 import org.openstreetmap.josm.tools.JosmRuntimeException;
 
 /**
- * Unit tests of {@link OsmReader} class.
+ * Unit tests of {@link OsmJsonReader} class.
  */
 @BasicPreferences
 class OsmJsonReaderTest {

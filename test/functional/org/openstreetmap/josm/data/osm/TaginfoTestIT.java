@@ -35,7 +35,7 @@ import jakarta.json.JsonValue;
 @Territories
 class TaginfoTestIT {
     /**
-     * Checks that popular tags are known (i.e included in internal presets, or deprecated, or explicitely ignored)
+     * Checks that popular tags are known (i.e included in internal presets, or deprecated, or explicitly ignored)
      * @throws IOException if any I/O error occurs
      * @throws ParseException if any MapCSS parsing error occurs
      */

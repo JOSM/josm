@@ -276,7 +276,7 @@ class MainLayerManagerTest extends LayerManagerTest {
         assertEquals(Arrays.asList(layer7, layer6, layer5, layer2, layer1, layer4),
                 layerManagerWithActive.getVisibleLayersInZOrder());
 
-        // should not be moved ouside edit layer block
+        // should not be moved outside edit layer block
         layerManagerWithActive.setActiveLayer(layer6);
         assertEquals(Arrays.asList(layer7, layer6, layer5, layer4, layer2, layer1),
                 layerManagerWithActive.getVisibleLayersInZOrder());

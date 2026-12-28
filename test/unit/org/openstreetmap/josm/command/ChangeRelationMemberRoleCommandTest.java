@@ -106,7 +106,7 @@ class ChangeRelationMemberRoleCommandTest {
     }
 
     /**
-     * Tests {@link ChangeCommand#fillModifiedData(java.util.Collection, java.util.Collection, java.util.Collection)}
+     * Tests {@link ChangeRelationMemberRoleCommand#fillModifiedData(java.util.Collection, java.util.Collection, java.util.Collection)}
      */
     @Test
     void testFillModifiedData() {

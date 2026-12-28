@@ -7,13 +7,10 @@ import static org.openstreetmap.josm.testutils.ImageTestUtils.writeDebugImages;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.nio.file.Paths;
-import java.util.Arrays;
-import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -108,11 +105,6 @@ class StyledTiledMapRendererTest {
         // Second render actually does the painting
         final BufferedImage newRenderStyle = render(newRenderer, ds, nc);
         worker.submit(() -> { /* Sync */ }).get();
-        var entries = cache.getMatching(".*").entrySet().stream().filter(e -> {
-            BufferedImage image = (BufferedImage) e.getValue().image();
-            return Arrays.stream(image.getRGB(0, 0, image.getWidth(), image.getHeight(),
-                    null, 0, image.getWidth())).anyMatch(i -> i != 0);
-        }).collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().image()));
         try {
             assertImageEquals(testIdentifier, oldRenderStyle, newRenderStyle, 0, 0, diff ->
                 writeDebugImages(Paths.get(TestUtils.getTestDataRoot(), "output"),

@@ -24,7 +24,6 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.Temporal;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
@@ -189,7 +188,6 @@ public final class TestUtils {
         // Create the original object arrays
         final AtomicInteger size = new AtomicInteger(1);
         Stream.of(objectCollections).mapToInt(Collection::size).forEach(i -> size.set(size.get() * i));
-        final List<Object[]> testMatrix = new ArrayList<>(size.get());
         final int[] indexes = IntStream.range(0, objectCollections.length).map(i -> 0).toArray();
 
         // It is important to make a new object array each time (we modify them)

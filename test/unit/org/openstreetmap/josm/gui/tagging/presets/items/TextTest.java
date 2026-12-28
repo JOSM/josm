@@ -76,6 +76,6 @@ class TextTest implements TaggingPresetItemTest {
         assertTrue(text.multiline);
         assertTrue(text.normalize);
         assertEquals(1, changeCommands.size());
-        assertEquals(expected, changeCommands.get(0).getValue(), "If the only difference is a trailing space was removed, update the test.");
+        assertEquals(expected, changeCommands.get(0).getValue(), "If the only difference is a removed trailing space, update the test.");
     }
 }

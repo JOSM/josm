@@ -33,7 +33,7 @@ class ComboTest implements TaggingPresetItemTest {
     }
 
     /**
-     * Unit test for {@link Check#addToPanel}.
+     * Unit test for {@link Combo#addToPanel}.
      */
     @Override
     @Test

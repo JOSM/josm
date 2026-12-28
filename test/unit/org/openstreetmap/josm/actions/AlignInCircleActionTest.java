@@ -32,7 +32,7 @@ import org.openstreetmap.josm.testutils.annotations.Projection;
 import org.opentest4j.AssertionFailedError;
 
 /**
- * Unit tests for class {@link AlignInLineAction}.
+ * Unit tests for class {@link AlignInCircleAction}.
  */
 @Projection
 final class AlignInCircleActionTest {

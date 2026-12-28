@@ -174,7 +174,7 @@ class CrossingWaysTest {
         Boundaries test = new CrossingWays.Boundaries();
         // isPrimitiveUsable
         assertFalse(test.isPrimitiveUsable(newUsableWay("amenity=restaurant")));
-        assertFalse(test.isPrimitiveUsable(TestUtils.newWay("boudary=administrative"))); // Unusable (0 node)
+        assertFalse(test.isPrimitiveUsable(TestUtils.newWay("boundary=administrative"))); // Unusable (0 node)
         assertTrue(test.isPrimitiveUsable(newUsableWay("boundary=administrative"))); // Usable (2 nodes)
         assertFalse(test.isPrimitiveUsable(TestUtils.newRelation("boundary=administrative")));
         assertTrue(test.isPrimitiveUsable(TestUtils.newRelation("boundary=administrative type=multipolygon")));

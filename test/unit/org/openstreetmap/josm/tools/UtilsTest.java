@@ -371,7 +371,7 @@ class UtilsTest {
         assertFalse(Utils.isSimilar("foo", "foo"));
         assertFalse(Utils.isSimilar("foo", "bar"));
         assertTrue(Utils.isSimilar("bar", "baz"));
-        assertTrue(Utils.isSimilar("bar", "baz"));
+        assertTrue(Utils.isSimilar("baz", "bar"));
         assertTrue(Utils.isSimilar("Rua São João", "Rua SAO Joao"));
     }
 

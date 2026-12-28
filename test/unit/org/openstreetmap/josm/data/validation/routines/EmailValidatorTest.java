@@ -236,8 +236,8 @@ class EmailValidatorTest {
        assertTrue(allowLocal.isValid("joe@localhost.localdomain"), "@localhost.localdomain should be accepted but wasn't");
        assertTrue(allowLocal.isValid("joe@localhost"), "@localhost should be accepted but wasn't");
 
-       assertFalse(noLocal.isValid("joe@localhost.localdomain"), "@localhost.localdomain should be accepted but wasn't");
-       assertFalse(noLocal.isValid("joe@localhost"), "@localhost should be accepted but wasn't");
+       assertFalse(noLocal.isValid("joe@localhost.localdomain"), "@localhost.localdomain should be rejected but wasn't");
+       assertFalse(noLocal.isValid("joe@localhost"), "@localhost should be rejected but wasn't");
     }
 
     /**

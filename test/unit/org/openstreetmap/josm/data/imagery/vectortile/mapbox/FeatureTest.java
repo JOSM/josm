@@ -159,6 +159,6 @@ class FeatureTest {
         assertEquals(25, geometry.getOperations()[0]);
         assertEquals(17, geometry.getOperations()[1]);
         assertNotNull(feature.getGeometryObject());
-        assertEquals(feature.getGeometryObject(), feature.getGeometryObject());
+        assertSame(feature.getGeometryObject(), feature.getGeometryObject());
     }
 }

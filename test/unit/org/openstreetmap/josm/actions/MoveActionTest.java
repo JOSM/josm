@@ -6,7 +6,7 @@ import org.openstreetmap.josm.TestUtils;
 import org.openstreetmap.josm.actions.MoveAction.Direction;
 
 /**
- * Unit tests for class {@link ExtensionFileFilter}.
+ * Unit tests for class {@link MoveAction}.
  */
 class MoveActionTest {
 

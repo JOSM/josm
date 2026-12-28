@@ -56,7 +56,7 @@ class ImageryInfoTest {
     }
 
     /**
-     * Tests the {@linkplain StructUtils#deserializeStruct(Map, Class)} deserialization} of {@link ImageryInfo.ImageryPreferenceEntry}
+     * Tests the {@linkplain StructUtils#deserializeStruct(Map, Class) deserialization} of {@link ImageryInfo.ImageryPreferenceEntry}
      */
     @Test
     void testDeserializeStruct() {
@@ -71,7 +71,7 @@ class ImageryInfoTest {
     }
 
     /**
-     * Tests the {@linkplain StructUtils#deserializeStruct(Map, Class)} deserialization} of legacy {@link ImageryInfo.ImageryPreferenceEntry}
+     * Tests the {@linkplain StructUtils#deserializeStruct(Map, Class) deserialization} of legacy {@link ImageryInfo.ImageryPreferenceEntry}
      */
     @Test
     void testDeserializeStructTicket12474() {

@@ -129,7 +129,7 @@ public class ProtobufTest {
         final Layer powerGeneratorArea = dataLayers.stream()
                 .filter(layer -> "power_generator_area".equals(layer.getName())).findAny().orElse(null);
         assertNotNull(powerGeneratorArea);
-        final int extent = powerGeneratorArea.getExtent();
+        assertEquals(4096, powerGeneratorArea.getExtent());
         // 17/26028/50060 bounds
         VectorDataSet vectorDataSet = new VectorDataSet();
         MVTTile vectorTile1 = new MVTTile(new MapboxVectorTileSource(new ImageryInfo("Test info", "example.org")),
@@ -149,6 +149,7 @@ public class ProtobufTest {
         final Collection<VectorNode> searchedNodes = vectorDataSet.searchNodes(searchBBox);
         final Collection<VectorWay> searchedWays = vectorDataSet.searchWays(searchBBox);
         assertEquals(4, searchedNodes.size());
+        assertEquals(1, searchedWays.stream().filter(w -> "power_generator_area".equals(w.getLayer())).count());
     }
 
     @Test

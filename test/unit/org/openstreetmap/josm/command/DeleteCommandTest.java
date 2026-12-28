@@ -65,7 +65,7 @@ class DeleteCommandTest {
     }
 
     /**
-     * A delete should not delete referred objects but should should remove the reference.
+     * A delete should not delete referred objects but should remove the reference.
      */
     @Test
     void testDeleteIgnoresReferences() {
@@ -86,7 +86,7 @@ class DeleteCommandTest {
     }
 
     /**
-     * A delete should delete all objects with references to the deleted one
+     * Deleting an object that is already deleted should fail
      */
     @Test
     void testDeleteFailsOnDeleted() {
@@ -254,7 +254,7 @@ class DeleteCommandTest {
 
     /**
      * Test {@link DeleteCommand#deleteWaySegment(WaySegment)}
-     * Delete start of way
+     * Delete a segment in the middle of a way
      */
     @Test
     void testDeleteWaySegmentSplit() {
@@ -278,7 +278,7 @@ class DeleteCommandTest {
 
     /**
      * Test {@link DeleteCommand#deleteWaySegment(WaySegment)}
-     * Delete start of way
+     * Delete a segment of a closed way
      */
     @Test
     void testDeleteWaySegmentCycle() {

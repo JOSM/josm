@@ -64,7 +64,7 @@ class KeyValueConditionTest {
         ConditionFactory.createKeyValueCondition("RoLe", "a role", Op.EQ, Context.LINK, false);
 
         shouldFail(() ->
-            ConditionFactory.createKeyValueCondition("an arbitry tag", "a role", Op.EQ, Context.LINK, false)
+            ConditionFactory.createKeyValueCondition("an arbitrary tag", "a role", Op.EQ, Context.LINK, false)
         );
     }
 
@@ -106,7 +106,7 @@ class KeyValueConditionTest {
         assertTrue(selPos.matches(new Environment(OsmUtils.createPrimitive("way source=1,2"))));
         assertTrue(selPos.matches(new Environment(OsmUtils.createPrimitive("way source_foo_bar=1,2"))));
         assertFalse(selPos.matches(new Environment(OsmUtils.createPrimitive("way source=1"))));
-        assertFalse(selPos.matches(new Environment(OsmUtils.createPrimitive("way source=1"))));
+        assertFalse(selPos.matches(new Environment(OsmUtils.createPrimitive("way source_foo_bar=1"))));
         assertFalse(selNeg.matches(new Environment(OsmUtils.createPrimitive("way source=1,2"))));
         assertFalse(selNeg.matches(new Environment(OsmUtils.createPrimitive("way foo=bar source=1,2"))));
         assertTrue(selNeg.matches(new Environment(OsmUtils.createPrimitive("way foo=bar source=baz"))));

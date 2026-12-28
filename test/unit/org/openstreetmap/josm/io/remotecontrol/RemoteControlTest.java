@@ -105,7 +105,7 @@ class RemoteControlTest {
         assertEquals(HttpURLConnection.HTTP_BAD_REQUEST, connection.getResponseCode());
         try (InputStream is = connection.getErrorStream()) {
             String responseBody = new String(is.readAllBytes(), StandardCharsets.UTF_8);
-            assert responseBody.contains(RequestProcessor.getUsageAsHtml());
+            assertTrue(responseBody.contains(RequestProcessor.getUsageAsHtml()));
         }
     }
 }

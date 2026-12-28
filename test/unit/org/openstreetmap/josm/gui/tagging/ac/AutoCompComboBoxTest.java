@@ -8,7 +8,7 @@ import org.openstreetmap.josm.data.tagging.ac.AutoCompletionItem;
 import org.openstreetmap.josm.testutils.annotations.FullPreferences;
 
 /**
- * Test class for {@link AutoCompletingComboBox}
+ * Test class for {@link AutoCompComboBox}
  */
 @FullPreferences
 class AutoCompComboBoxTest {

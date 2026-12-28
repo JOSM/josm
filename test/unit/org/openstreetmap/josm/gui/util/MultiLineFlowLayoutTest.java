@@ -115,11 +115,11 @@ class MultiLineFlowLayoutTest {
         container.add(child1);
         JPanel child2 = new JPanel();
         child2.setPreferredSize(new Dimension(100, 100));
-        child1.setMinimumSize(new Dimension(100, 50));
+        child2.setMinimumSize(new Dimension(100, 50));
         container.add(child2);
         JPanel child3 = new JPanel();
         child3.setPreferredSize(new Dimension(50, 100));
-        child1.setMinimumSize(new Dimension(50, 50));
+        child3.setMinimumSize(new Dimension(50, 50));
         container.add(child3);
     }
 }

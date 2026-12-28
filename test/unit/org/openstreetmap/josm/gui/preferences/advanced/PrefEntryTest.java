@@ -35,6 +35,9 @@ class PrefEntryTest {
         assertEquals(val2.toString(), pe.toString());
         assertTrue(pe.isChanged());
         pe.reset();
+        assertEquals(def, pe.getValue());
+        assertTrue(pe.isDefault());
+        assertTrue(pe.isChanged());
         pe.markAsChanged();
         assertTrue(pe.isChanged());
     }

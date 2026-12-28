@@ -818,7 +818,7 @@ class PluginPreferenceHighLevelTest {
         ).collect(Collectors.toList()));
         assertEquals(Arrays.asList("6", "31772"), model.getAvailablePlugins().stream().map((pi) -> pi.version).collect(Collectors.toList()));
 
-        // now we select dummy_plugin
+        // now we select baz_plugin
         model.setPluginSelected("baz_plugin", true);
 
         // model should now reflect this

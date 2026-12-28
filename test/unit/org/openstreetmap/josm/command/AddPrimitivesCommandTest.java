@@ -164,7 +164,7 @@ class AddPrimitivesCommandTest {
 
     /**
      * Tests if the undo command does not remove
-     * data ignored by by the add command because they where already existing.
+     * data ignored by the add command because they were already existing.
      */
     @Test
     void testUndoIgnoresExisting() {
@@ -199,7 +199,7 @@ class AddPrimitivesCommandTest {
 
     /**
      * Tests if the undo command does not remove
-     * data ignored by by the add command because they where already existing.
+     * data ignored by the add command because they were already existing.
      * Simulates regression in #14620
      */
     @Test
@@ -235,7 +235,7 @@ class AddPrimitivesCommandTest {
 
     /**
      * Tests if the undo command does not remove
-     * data ignored by by the add command because they where already existing.
+     * data ignored by the add command because they were already existing.
      */
     @Test
     void testUndoIgnoresExistingSameUniqueIdDifferentType() {

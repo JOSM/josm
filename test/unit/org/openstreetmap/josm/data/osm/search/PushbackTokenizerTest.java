@@ -6,7 +6,7 @@ import org.openstreetmap.josm.TestUtils;
 import org.openstreetmap.josm.data.osm.search.PushbackTokenizer.Token;
 
 /**
- * Unit tests for class {@link SearchCompiler}.
+ * Unit tests for class {@link PushbackTokenizer}.
  */
 class PushbackTokenizerTest {
     /**

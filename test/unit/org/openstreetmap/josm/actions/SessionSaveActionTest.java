@@ -22,7 +22,7 @@ import org.openstreetmap.josm.testutils.mockers.JOptionPaneSimpleMocker;
 import org.openstreetmap.josm.testutils.mockers.WindowMocker;
 
 /**
- * Unit tests for class {@link SessionSaveAsAction}.
+ * Unit tests for class {@link SessionSaveAction}.
  */
 @Main
 @Projection

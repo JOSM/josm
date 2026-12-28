@@ -392,7 +392,7 @@ final class SplitWayCommandTest {
                     SplitWayCommand.buildSplitChunks(splitWay, Collections.singletonList(splitNode)),
                     new ArrayList<>(),
                     Strategy.keepLongestChunk(),
-                    // This split requires additional downloads but problem occured before the download
+                    // This split requires additional downloads but problem occurred before the download
                     SplitWayCommand.WhenRelationOrderUncertain.SPLIT_ANYWAY
             );
 
@@ -424,7 +424,7 @@ final class SplitWayCommandTest {
                     SplitWayCommand.buildSplitChunks(splitWay, Collections.singletonList(splitNode)),
                     new ArrayList<>(),
                     Strategy.keepLongestChunk(),
-                    // This split requires additional downloads but problem occured before the download
+                    // This split requires additional downloads but problem occurred before the download
                     SplitWayCommand.WhenRelationOrderUncertain.SPLIT_ANYWAY
             );
 

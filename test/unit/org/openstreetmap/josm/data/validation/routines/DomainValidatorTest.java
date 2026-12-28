@@ -132,8 +132,8 @@ class DomainValidatorTest {
        assertSame(noLocal, validator);
 
        // Default won't allow local
-       assertFalse(noLocal.isValid("localhost.localdomain"), "localhost.localdomain should validate");
-       assertFalse(noLocal.isValid("localhost"), "localhost should validate");
+       assertFalse(noLocal.isValid("localhost.localdomain"), "localhost.localdomain should not validate");
+       assertFalse(noLocal.isValid("localhost"), "localhost should not validate");
 
        // But it may be requested
        assertTrue(allowLocal.isValid("localhost.localdomain"), "localhost.localdomain should validate");

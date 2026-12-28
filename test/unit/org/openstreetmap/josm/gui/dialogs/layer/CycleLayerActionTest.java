@@ -18,7 +18,7 @@ import org.openstreetmap.josm.testutils.annotations.Main;
 import org.openstreetmap.josm.testutils.annotations.Projection;
 
 /**
- * Test class for {@link CycleLayerDownAction}
+ * Test class for {@link CycleLayerDownAction} and {@link CycleLayerUpAction}
  *
  * @author Taylor Smock
  */

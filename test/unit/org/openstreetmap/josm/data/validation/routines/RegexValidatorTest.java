@@ -221,12 +221,7 @@ class RegexValidatorTest {
     @Test
     void testExceptions() {
         String invalidRegex = "^([abCD12]*$";
-        try {
-            new RegexValidator(invalidRegex);
-        } catch (PatternSyntaxException e) {
-            // expected
-            Logging.debug(e.getMessage());
-        }
+        Logging.debug(assertThrows(PatternSyntaxException.class, () -> new RegexValidator(invalidRegex)).getMessage());
     }
 
     /**
