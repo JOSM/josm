@@ -12,6 +12,7 @@ import java.time.ZoneOffset;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
+import org.openstreetmap.josm.data.Bounds;
 import org.openstreetmap.josm.io.ChangesetQuery.ChangesetQueryUrlException;
 import org.openstreetmap.josm.io.ChangesetQuery.ChangesetQueryUrlParser;
 import org.openstreetmap.josm.tools.Logging;
@@ -176,11 +177,16 @@ class ChangesetQueryUrlParserTest {
         assertNotNull(q);
         assertNotNull(q.getBounds());
 
+        // order is min_lon,min_lat,max_lon,max_lat
+        q = parser.parse("bbox=120,-20,130,10");
+        assertEquals(new Bounds(-20, 120, 10, 130), q.getBounds());
+        assertEquals("bbox=120.0,-20.0,130.0,10.0", q.getQueryString());
+
         // should fail
-        shouldFail("bbox=-91,-1,1,1");
-        shouldFail("bbox=-1,-181,1,1");
-        shouldFail("bbox=-1,-1,91,1");
-        shouldFail("bbox=-1,-1,1,181");
+        shouldFail("bbox=-181,-1,1,1");
+        shouldFail("bbox=-1,-91,1,1");
+        shouldFail("bbox=-1,-1,181,1");
+        shouldFail("bbox=-1,-1,1,91");
         shouldFail("bbox=-1,-1,1");
     }
 

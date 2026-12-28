@@ -230,7 +230,7 @@ public class ChangesetQuery {
         if (!LatLon.isValidLat(maxLat))
             throw new IllegalArgumentException(tr("Illegal latitude value for parameter ''{0}'', got {1}", "maxLat", maxLat));
 
-        return inBbox(new LatLon(minLon, minLat), new LatLon(maxLon, maxLat));
+        return inBbox(new LatLon(minLat, minLon), new LatLon(maxLat, maxLon));
     }
 
     /**
@@ -352,7 +352,8 @@ public class ChangesetQuery {
             if (sb.length() > 0) {
                 sb.append('&');
             }
-            sb.append("bbox=").append(bounds.encodeAsString(","));
+            sb.append("bbox=").append(bounds.getMinLon()).append(',').append(bounds.getMinLat())
+                    .append(',').append(bounds.getMaxLon()).append(',').append(bounds.getMaxLat());
         }
         if (closedAfter != null && createdBefore != null) {
             if (sb.length() > 0) {
@@ -527,7 +528,7 @@ public class ChangesetQuery {
                     break;
                 case "bbox":
                     try {
-                        csQuery.inBbox(new Bounds(entry.getValue(), ","));
+                        csQuery.inBbox(new Bounds(entry.getValue(), ",", Bounds.ParseMethod.LEFT_BOTTOM_RIGHT_TOP));
                     } catch (IllegalArgumentException e) {
                         throw new ChangesetQueryUrlException(e);
                     }

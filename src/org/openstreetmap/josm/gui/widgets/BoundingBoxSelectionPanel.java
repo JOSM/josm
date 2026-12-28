@@ -115,7 +115,7 @@ public class BoundingBoxSelectionPanel extends JPanel {
             return null;
         if (minlat > maxlat)
             return null;
-        return new Bounds(minlon, minlat, maxlon, maxlat);
+        return new Bounds(minlat, minlon, maxlat, maxlon);
     }
 
     private boolean parseURL() {

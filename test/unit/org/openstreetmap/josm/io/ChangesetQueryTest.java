@@ -2,6 +2,7 @@
 package org.openstreetmap.josm.io;
 
 import org.junit.jupiter.api.Test;
+import org.openstreetmap.josm.data.Bounds;
 import org.openstreetmap.josm.testutils.annotations.BasicPreferences;
 
 import java.time.Instant;
@@ -38,5 +39,15 @@ class ChangesetQueryTest {
                 new ChangesetQuery().beingClosed(true).getQueryString());
         assertEquals("open=true",
                 new ChangesetQuery().beingOpen(true).getQueryString());
+    }
+
+    /**
+     * Unit test of {@link ChangesetQuery#inBbox(Bounds)} and {@link ChangesetQuery#inBbox(double, double, double, double)}.
+     */
+    @Test
+    void testInBbox() {
+        final Bounds bounds = new Bounds(47.1, 119.2, 47.3, 119.4);
+        assertEquals("bbox=119.2,47.1,119.4,47.3", new ChangesetQuery().inBbox(bounds).getQueryString());
+        assertEquals(bounds, new ChangesetQuery().inBbox(119.2, 47.1, 119.4, 47.3).getBounds());
     }
 }
