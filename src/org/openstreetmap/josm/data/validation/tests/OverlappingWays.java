@@ -187,7 +187,7 @@ public class OverlappingWays extends Test {
                 severity = Severity.WARNING;
             } else if (countRailway > 0 && countRailway < allKnownLinear) {
                 errortype = tr("Railway shares segment with linear way");
-                type = OVERLAPPING_HIGHWAY_LINEAR_WAY;
+                type = OVERLAPPING_RAILWAY_LINEAR_WAY;
                 severity = Severity.WARNING;
             } else if (countWaterway > 0 && countWaterway < allKnownLinear) {
                 errortype = tr("Waterway shares segment with linear way");
