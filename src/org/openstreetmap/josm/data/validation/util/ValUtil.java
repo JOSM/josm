@@ -119,7 +119,7 @@ public final class ValUtil {
      */
     public static List<Point2D> getSegmentCells(ILatLon n1, ILatLon n2, double gridDetail) {
         CheckParameterUtil.ensureParameterNotNull(n1, "n1");
-        CheckParameterUtil.ensureParameterNotNull(n1, "n2");
+        CheckParameterUtil.ensureParameterNotNull(n2, "n2");
         return getSegmentCells(n1.getEastNorth(ProjectionRegistry.getProjection()), n2.getEastNorth(ProjectionRegistry.getProjection()),
                 gridDetail);
     }
