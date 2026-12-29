@@ -3,12 +3,14 @@ package org.openstreetmap.josm.gui;
 
 import static org.openstreetmap.josm.tools.I18n.tr;
 
+import java.awt.AWTKeyStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.GridBagLayout;
+import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
@@ -16,9 +18,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.swing.AbstractAction;
@@ -293,16 +297,6 @@ public class MapFrame extends JPanel implements Destroyable, ActiveLayerChangeLi
         MainApplication.getLayerManager().addLayerChangeListener(this);
         MainApplication.getLayerManager().addActiveLayerChangeListener(this);
 
-        boolean unregisterTab = Shortcut.findShortcut(KeyEvent.VK_TAB, 0).isPresent();
-        if (unregisterTab) {
-            for (JComponent c: allDialogButtons) {
-                c.setFocusTraversalKeysEnabled(false);
-            }
-            for (JComponent c: allMapModeButtons) {
-                c.setFocusTraversalKeysEnabled(false);
-            }
-        }
-
         if (Config.getPref().getBoolean("debug.advanced-keypress-detector.enable", true)) {
             keyDetector.register();
         }
@@ -418,6 +412,7 @@ public class MapFrame extends JPanel implements Destroyable, ActiveLayerChangeLi
         toolBarToggle.add(button);
         allDialogs.add(dlg);
         allDialogButtons.add(button);
+        keepTabForShortcut(button);
         button.applyButtonHiddenPreferences();
         if (dialogsPanel.initialized) {
             dialogsPanel.add(dlg);
@@ -451,8 +446,24 @@ public class MapFrame extends JPanel implements Destroyable, ActiveLayerChangeLi
         allMapModeButtons.add(b);
         toolBarActionsGroup.add(b);
         toolBarActions.add(b);
+        keepTabForShortcut(b);
         b.applyButtonHiddenPreferences();
         b.setInheritsPopupMenu(true);
+    }
+
+    /**
+     * Lets the Tab key reach its shortcut (by default the dialogs panel toggle) while the given button has the focus.
+     * Toggle buttons move the focus by themselves on their focus traversal keys (see {@code BasicButtonUI}),
+     * even with focus traversal keys disabled, so Tab has to be removed from them.
+     * @param button side toolbar button
+     */
+    private static void keepTabForShortcut(JComponent button) {
+        if (Shortcut.findShortcut(KeyEvent.VK_TAB, 0).isPresent()) {
+            Set<AWTKeyStroke> keys = new HashSet<>(button.getFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS));
+            keys.remove(AWTKeyStroke.getAWTKeyStroke(KeyEvent.VK_TAB, 0));
+            button.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS, keys);
+            button.setFocusTraversalKeysEnabled(false);
+        }
     }
 
     /**
