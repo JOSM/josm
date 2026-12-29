@@ -1,8 +1,11 @@
 // License: GPL. For details, see LICENSE file.
 package org.openstreetmap.josm.gui.mappaint.mapcss;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +22,15 @@ class ExpressionFactoryTest {
     @Test
     void testUtilityClass() throws ReflectiveOperationException {
         UtilityClassTestUtil.assertUtilityClassWellDefined(Functions.class);
+    }
+
+    /**
+     * Tests the {@code abs} function.
+     */
+    @Test
+    void testAbs() {
+        assertEquals(2.5, ExpressionFactory.FACTORY_MAP.get("abs").createExpression(List.of(new LiteralExpression(-2.5))).evaluate(null));
+        assertEquals(0.5, ExpressionFactory.FACTORY_MAP.get("abs").createExpression(List.of(new LiteralExpression(0.5))).evaluate(null));
     }
 
     /**
