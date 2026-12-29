@@ -1,48 +1,69 @@
-.TH JOSM 1 "March 22, 2021"
+.TH JOSM 1 "December 29, 2026"
 .\" Please adjust this date whenever revising the manpage.
+.\" Keep in sync with MainApplication.getHelp(), RenderingCLI, ProjectionCLI and ValidatorCLI.
 .SH NAME
 josm \- Java OpenStreetMap Editor
 .SH SYNOPSIS
 .B josm-latest
+[\fIcommand\fR] [\fIoptions\fR] [\fIfile\fR|\fIURL\fR|\fIbbox\fR...]
 .SH DESCRIPTION
-.B JOSM 
-is an editor for OpenStreetMap written in Java 8. 
+.B JOSM
+is an editor for OpenStreetMap written in Java.
 .PP
-.B OpenStreetMap 
+.B OpenStreetMap
 is a project aimed squarely at creating and providing free geographic data such as street maps to anyone
-who wants them. It allows you to view, edit and use geographical data in a collaborative way from 
+who wants them. It allows you to view, edit and use geographical data in a collaborative way from
 anywhere on earth.
-The project was started because most maps you think of as free actually have legal or technical 
+The project was started because most maps you think of as free actually have legal or technical
 restrictions on their use, holding back people from using them in creative, productive or unexpected
 ways.
-.SH OPTIONS
+.SH COMMANDS
 .TP
-.B \-h, \-?, \-\-help
+.B runjosm
+Launch JOSM (default, performed when no command is specified)
+.TP
+.B render
+Render data and save the result to an image file
+.TP
+.B project
+Convert coordinates from one coordinate reference system to another
+.TP
+.B validate
+Validate data
+.PP
+Run a command with \fB\-\-help\fR for details on its options.
+.SH OPTIONS
+The following options apply to the \fBrunjosm\fR command.
+.TP
+.B \-h, \-\-help
 Show help
 .TP
-.B \-\-geometry=<width>x<height>(+|-)x(+|-)y
+.B \-\-geometry=<width>x<height>(+|\-)x(+|\-)y
 Standard X geometry argument
 .TP
 .B [\-\-download=]minlat,minlon,maxlat,maxlon
 Download the bounding box
 .TP
-.B [\-\-download=]<url>
-Download the location at the url (with lat=x&lon=y&zoom=z)
+.B [\-\-download=]<URL>
+Download the location at the URL (with lat=x&lon=y&zoom=z)
 .TP
 .B [\-\-download=]<filename>
-Open file (any file type that can be opened with File/Open)
+Open a file (any file type that can be opened with File/Open)
 .TP
 .B \-\-downloadgps=minlat,minlon,maxlat,maxlon
-Download the bounding box as raw gps
+Download the bounding box as raw GPS
+.TP
+.B \-\-downloadgps=<URL>
+Download the location at the URL (with lat=x&lon=y&zoom=z) as raw GPS
 .TP
 .B \-\-selection=<searchstring>
-Select with the given search
+Select with the given search. Make sure you load some data if you use \-\-selection.
 .TP
 .B \-\-[no\-]maximize
 Do [not] launch in maximized mode
 .TP
 .B \-\-reset\-preferences
-Reset the preferences to the default
+Reset the preferences to default
 .TP
 .B \-\-load\-preferences=<url\-to\-xml>
 Change preferences according to the XML file
@@ -53,17 +74,153 @@ Set preference key to value
 .B \-\-language=<language>
 Set the language
 .TP
-.B \-\-version
-Display the JOSM version
+.B \-v, \-\-version
+Display the JOSM version and exit
 .TP
-.B \-\-status-report
+.B \-\-status\-report
 Show status report with useful information that can be attached to bugs
+.TP
+.B \-\-warn
+Print only warning or error messages to console
 .TP
 .B \-\-debug
 Print debugging messages to console
 .TP
+.B \-\-skip\-plugins
+Skip loading plugins
+.TP
 .B \-\-offline=<OSM_API|JOSM_WEBSITE|CACHE_UPDATES|CERTIFICATES|ALL>
 Disable access to the given resource(s), separated by comma
+.PP
+Parameters \-\-download, \-\-downloadgps and \-\-selection are processed in this order.
+.SS render
+.B josm\-latest render
+\fIoptions\fR
+.PP
+Renders data and saves the result to an image file.
+.TP
+.B \-h, \-\-help
+Show help
+.TP
+.B \-l, \-\-language <language>
+Set the language
+.TP
+.B \-i, \-\-input <file>
+Input data file name (.osm)
+.TP
+.B \-o, \-\-output <file>
+Output image file name (.png); defaults to out.png
+.TP
+.B \-s, \-\-style <file>
+Style file to use for rendering (.mapcss or .zip).
+This option can be repeated to load multiple styles.
+.TP
+.B \-\-setting <key>:<value>
+Style setting (in JOSM accessible in the style list dialog right click menu).
+Applies to the last style loaded with the \-\-style option.
+.TP
+.B \-z, \-\-zoom <lvl>
+Select zoom level to render (integer value, 0=entire earth, 18=street level)
+.TP
+.B \-\-scale <scale>
+Select the map scale. A value of 10000 denotes a scale of 1:10000
+(1 cm on the map equals 100 m on the ground; display resolution: 96 dpi).
+Options \-\-zoom and \-\-scale are mutually exclusive.
+.TP
+.B \-b, \-\-bounds auto|<min_lon>,<min_lat>,<max_lon>,<max_lat>
+Area to render, default value is auto.
+With keyword auto, the downloaded area in the .osm input file will be used (if recorded).
+.TP
+.B \-\-anchor <lon>,<lat>
+Specify bottom left corner of the rendering area.
+Used in combination with width and height options to determine the area to render.
+.TP
+.B \-\-width\-m <number>
+Width of the rendered area, in meter
+.TP
+.B \-\-height\-m <number>
+Height of the rendered area, in meter
+.TP
+.B \-\-width\-px <number>
+Width of the target image, in pixel
+.TP
+.B \-\-height\-px <number>
+Height of the target image, in pixel
+.TP
+.B \-\-projection <code>
+Projection to use, default value epsg:3857 (web\-Mercator)
+.TP
+.B \-\-max\-image\-size <number>
+Maximum image width/height in pixel (0 means no limit), default value: 20000
+.TP
+.B \-\-debug, \-\-trace
+Print (detailed) debugging messages to console
+.PP
+To specify the rendered area and scale, the options can be combined in various ways:
+.nf
+  \-\-bounds (\-\-zoom|\-\-scale|\-\-width\-px|\-\-height\-px)
+  \-\-anchor (\-\-width\-m|\-\-width\-px) (\-\-height\-m|\-\-height\-px) (\-\-zoom|\-\-scale)
+  \-\-anchor \-\-width\-m \-\-height\-m (\-\-width\-px|\-\-height\-px)
+  \-\-anchor \-\-width\-px \-\-height\-px (\-\-width\-m|\-\-height\-m)
+.fi
+If neither bounds nor anchor is given, the default value \-\-bounds=auto takes effect
+and the bounds of the download area in the .osm input file are used.
+.SS project
+.B josm\-latest project
+\fIoptions\fR \fIcrs\fR +to \fIcrs\fR [\fIfile\fR...]
+.PP
+Converts coordinates from one coordinate reference system to another.
+The format for input and output coordinate reference system is similar to that of the PROJ.4 software.
+Input data is read from the files given as positional arguments; when no files are given,
+or the filename is "\-", data is read from standard input.
+.TP
+.B \-h, \-\-help
+Show help
+.TP
+.B \-l, \-\-language <language>
+Set the language
+.TP
+.B \-I, \-\-inverse
+Switch input and output crs
+.TP
+.B \-r, \-\-switch\-input
+Switch order of input coordinates (east/north, lon/lat)
+.TP
+.B \-s, \-\-switch\-output
+Switch order of output coordinates (east/north, lon/lat)
+.SS validate
+.B josm\-latest validate
+\fIoptions\fR
+.PP
+Validates data and saves the result to a file.
+.TP
+.B \-h, \-\-help
+Show help
+.TP
+.B \-l, \-\-language <language>
+Set the language
+.TP
+.B \-i, \-\-input <file>
+Input data file name (.osm, .validator.mapcss, .mapcss).
+OSM files can be specified multiple times. Required.
+\&.validator.mapcss and .mapcss files will stop processing on first error.
+Non\-osm files do not use \-\-output or \-\-change\-file.
+.TP
+.B \-o, \-\-output <file>
+Output data file name (.geojson, line\-by\-line delimited for MapRoulette). Optional.
+.TP
+.B \-c, \-\-change\-file <file>
+Change file name (.osc). Can be specified multiple times per input.
+Changes will be applied in the specified order. Optional.
+.TP
+.B \-p, \-\-load\-preferences <file>
+Change preferences according to the XML file
+.TP
+.B \-s, \-\-set <key>=<value>
+Set preference key to value
+.TP
+.B \-\-warn, \-\-debug, \-\-trace
+Set the logging level
 .SH FILES
 JOSM files are saved according to the XDG Base Directory Specification:
 .TP
@@ -77,6 +234,9 @@ User data
 Cache
 .TP
 If the directory $HOME/.josm-latest exists, all files are stored there.
+.TP
+.B /etc/default/josm-latest
+Shell file sourced by the launcher script, e.g. to set JAVA_OPTS or JAVACMD.
 .SH JAVA PROPERTIES
 The following options can be set by using Java system properties (i.e. \-Dkey=value
 passed to java, or specified inside JAVA_OPTS).
@@ -92,18 +252,40 @@ Set the JOSM cache directory.
 .TP
 .B josm.home=<homedir>
 Relocate all 3 directories to homedir. Cache directory will be in <homedir>/cache.
+josm.home has lower precedence, i.e. the specific settings above override it.
 .TP
 .B josm.dir.name=<JOSM-latest>
 Change the JOSM directory name.
 .SH ENVIRONMENT
 .IP JAVA_HOME
 Specify an alternate Java environment.
+.IP JAVACMD
+Specify the java executable to use, overriding the automatic selection.
 .IP JAVA_OPTS
 Specify Java options.
 For example, to use a HTTP proxy server with this program, set this environment variable
 to something like
-.I JAVA_OPTS="-Dhttp.proxyHost=yourProxyURL"
+.I JAVA_OPTS="\-Dhttp.proxyHost=yourProxyURL"
 before starting josm.
+If unset and the machine has more than 8 GB of memory, the launcher uses
+.IR "\-XX:MaxRAMPercentage=75.0 \-Xms256m" .
+.IP JAVAFX_HOME
+Location of the OpenJFX modules (default /usr/share/openjfx/lib).
+.IP JOSM_MODULEPATH
+Additional Java module path entries.
+.IP JOSM_PATH
+Location of the JOSM jar file (default /usr/share/josm-latest/josm-latest.jar).
+.SH EXAMPLES
+.nf
+josm\-latest track1.gpx track2.gpx london.osm
+josm\-latest https://www.openstreetmap.org/#map=13/43.2/11.1
+josm\-latest london.osm \-\-selection=http://www.ostertag.name/osm/OSM_errors_node\-duplicate.xml
+josm\-latest 43.2,11.1,43.4,11.4
+josm\-latest render \-i data.osm \-s style.mapcss \-z 16 \-o image.png
+josm\-latest project +init=epsg:4326 +to +init=epsg:3857 <<<"11.232274 50.5685716"
+josm\-latest validate \-i data.osm \-o errors.geojson
+JAVA_OPTS="\-Xmx1024m" josm\-latest
+.fi
 .SH AUTHOR
 JOSM was originally designed and coded by Immanuel Scholz,
 and is now maintained by the OpenStreetMap community.
@@ -126,9 +308,13 @@ Ulf Lamping
 Simon Legner
 Raphael Mack
 Upliner Mikhalych
+Gerd Petermann
 Vincent Privat
 Frederik Ramm
+Taylor Smock
 Dirk Stöcker
+Stefan Volke
+Michael Zangl
 .PP
 Many minor contributions and patches by others; see SVN history
 at https://josm.openstreetmap.de/svn/ for details. Use

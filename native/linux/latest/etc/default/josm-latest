@@ -7,3 +7,15 @@
 # Enable OpenGL pipeline (2D graphic accelerators)
 #JAVA_OPTS="-Dsun.java2d.opengl=True ${JAVA_OPTS}"
 
+# Use a specific Java executable instead of the automatic selection
+#JAVACMD="/usr/lib/jvm/java-21-openjdk-amd64/bin/java"
+
+# Location of the OpenJFX modules (default: /usr/share/openjfx/lib)
+#JAVAFX_HOME="/usr/share/openjfx/lib"
+
+# Additional Java module path entries
+#JOSM_MODULEPATH=""
+
+# Location of the JOSM jar file (default: /usr/share/josm-latest/josm-latest.jar)
+#JOSM_PATH="/usr/share/josm-latest/josm-latest.jar"
+
