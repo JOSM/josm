@@ -688,7 +688,8 @@ public class MainApplication {
                 "\trender      "+tr("render data and save the result to an image file")+'\n'+
                 "\tproject     " + tr("convert coordinates from one coordinate reference system to another")+ '\n' +
                 "\tvalidate    " + tr("validate data") + "\n\n" +
-                tr("For details on the {0} and {1} commands, run them with the {2} option.", "render", "project", "--help")+'\n'+
+                tr("For details on the {0}, {1} and {2} commands, run them with the {3} option.",
+                        "render", "project", "validate", "--help")+'\n'+
                 tr("The remainder of this help page documents the {0} command.", "runjosm")+"\n\n"+
                 tr("options")+":\n"+
                 "\t--help|-h                                 "+tr("Show this help")+'\n'+
