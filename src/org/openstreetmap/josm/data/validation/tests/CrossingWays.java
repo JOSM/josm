@@ -305,6 +305,7 @@ public abstract class CrossingWays extends Test {
     @Override
     public void startTest(ProgressMonitor monitor) {
         super.startTest(monitor);
+        OsmValidator.initializeGridDetail();
         cellSegments.clear();
         seenWays.clear();
     }
