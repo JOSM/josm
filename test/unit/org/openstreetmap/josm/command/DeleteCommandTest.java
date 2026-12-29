@@ -10,15 +10,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 import org.openstreetmap.josm.TestUtils;
+import org.openstreetmap.josm.actions.DeleteAction;
 import org.openstreetmap.josm.command.CommandTest.CommandTestDataWithRelation;
+import org.openstreetmap.josm.data.coor.LatLon;
 import org.openstreetmap.josm.data.osm.DataSet;
+import org.openstreetmap.josm.data.osm.DatasetConsistencyTest;
 import org.openstreetmap.josm.data.osm.Node;
 import org.openstreetmap.josm.data.osm.OsmPrimitive;
 import org.openstreetmap.josm.data.osm.Relation;
+import org.openstreetmap.josm.data.osm.RelationMember;
+import org.openstreetmap.josm.data.osm.RelationToChildReference;
 import org.openstreetmap.josm.data.osm.User;
 import org.openstreetmap.josm.data.osm.Way;
 import org.openstreetmap.josm.data.osm.WaySegment;
@@ -26,6 +32,7 @@ import org.openstreetmap.josm.gui.layer.OsmDataLayer;
 import org.openstreetmap.josm.gui.mappaint.ElemStyles;
 import org.openstreetmap.josm.testutils.annotations.BasicPreferences;
 import org.openstreetmap.josm.testutils.annotations.I18n;
+import org.openstreetmap.josm.tools.Pair;
 
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
@@ -387,5 +394,133 @@ class DeleteCommandTest {
                 new ElemStyles(), new ElemStyles())
             .suppress(Warning.NONFINAL_FIELDS)
             .verify();
+    }
+
+    /**
+     * Confirms everything and keeps the default choice to delete relations that become empty, like the GUI.
+     */
+    private static final class ConfirmAllCallback implements DeleteCommand.DeletionCallback {
+        @Override
+        public boolean checkAndConfirmOutlyingDelete(Collection<? extends OsmPrimitive> primitives,
+                Collection<? extends OsmPrimitive> ignore) {
+            return true;
+        }
+
+        @Override
+        public boolean confirmRelationDeletion(Collection<Relation> relations) {
+            return true;
+        }
+
+        @Override
+        public boolean confirmDeletionFromRelation(Collection<RelationToChildReference> references) {
+            return true;
+        }
+
+        @Override
+        public boolean confirmDeletionFromRelation(Collection<RelationToChildReference> references,
+                Collection<Pair<Relation, Boolean>> parentsToDelete) {
+            return true;
+        }
+    }
+
+    /**
+     * Deletes {@code way}, which is the only member of {@code child}, with the GUI default answers.
+     * The data must stay consistent and undo must restore it.
+     */
+    private static void deleteOnlyMemberOfChildRelation(DataSet ds, Way way, Relation child, Relation parent) {
+        List<RelationMember> parentMembers = parent.getMembers();
+        DeleteCommand.setDeletionCallback(new ConfirmAllCallback());
+        try {
+            Command command = DeleteCommand.delete(Collections.singleton(way), false, false);
+            command.executeCommand();
+            assertTrue(way.isDeleted());
+            assertTrue(child.isDeleted());
+            assertEquals("", DatasetConsistencyTest.runTests(ds).replaceAll("(?m)^.*elapsed.*\\R?", ""));
+
+            command.undoCommand();
+            assertFalse(child.isDeleted());
+            assertEquals(parentMembers, parent.getMembers());
+        } finally {
+            DeleteCommand.setDeletionCallback(DeleteAction.defaultDeletionCallback);
+        }
+    }
+
+    private static Way createWay(DataSet ds) {
+        Node n1 = new Node(new LatLon(0, 0));
+        Node n2 = new Node(new LatLon(0, 0.001));
+        ds.addPrimitive(n1);
+        ds.addPrimitive(n2);
+        Way way = new Way();
+        way.setNodes(Arrays.asList(n1, n2));
+        ds.addPrimitive(way);
+        return way;
+    }
+
+    private static Relation createRelation(DataSet ds, OsmPrimitive... members) {
+        Relation relation = new Relation();
+        for (OsmPrimitive member : members) {
+            relation.addMember(new RelationMember("", member));
+        }
+        ds.addPrimitive(relation);
+        return relation;
+    }
+
+    /**
+     * Non-regression test for <a href="https://josm.openstreetmap.de/ticket/24414">#24414</a> (and #22278, #24823):
+     * a relation that is deleted because it became empty must be removed from its parent relation.
+     */
+    @Test
+    void testDeleteEmptiedRelationIsRemovedFromParent() {
+        DataSet ds = new DataSet();
+        Way way = createWay(ds);
+        Node other = way.firstNode();
+        Relation child = createRelation(ds, way);
+        Relation parent = createRelation(ds, child, other);
+
+        deleteOnlyMemberOfChildRelation(ds, way, child, parent);
+    }
+
+    /**
+     * Same as {@link #testDeleteEmptiedRelationIsRemovedFromParent()} when the parent also contains the deleted way:
+     * both members must be removed.
+     */
+    @Test
+    void testDeleteEmptiedRelationIsRemovedFromParentWithWay() {
+        DataSet ds = new DataSet();
+        Way way = createWay(ds);
+        Node other = way.firstNode();
+        Relation child = createRelation(ds, way);
+        Relation parent = createRelation(ds, way, child, other);
+
+        deleteOnlyMemberOfChildRelation(ds, way, child, parent);
+        // check the result of a second execution, undo restored the original members
+        DeleteCommand.setDeletionCallback(new ConfirmAllCallback());
+        try {
+            DeleteCommand.delete(Collections.singleton(way), false, false).executeCommand();
+        } finally {
+            DeleteCommand.setDeletionCallback(DeleteAction.defaultDeletionCallback);
+        }
+        assertEquals(Collections.singletonList(new RelationMember("", other)), parent.getMembers());
+    }
+
+    /**
+     * A parent relation that becomes empty only because its child relation is deleted is kept.
+     */
+    @Test
+    void testDeleteEmptiedRelationKeepsEmptyParent() {
+        DataSet ds = new DataSet();
+        Way way = createWay(ds);
+        Relation child = createRelation(ds, way);
+        Relation parent = createRelation(ds, child);
+
+        deleteOnlyMemberOfChildRelation(ds, way, child, parent);
+        DeleteCommand.setDeletionCallback(new ConfirmAllCallback());
+        try {
+            DeleteCommand.delete(Collections.singleton(way), false, false).executeCommand();
+        } finally {
+            DeleteCommand.setDeletionCallback(DeleteAction.defaultDeletionCallback);
+        }
+        assertFalse(parent.isDeleted());
+        assertTrue(parent.getMembers().isEmpty());
     }
 }

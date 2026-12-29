@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -455,20 +456,13 @@ public class DeleteCommand extends Command {
 
         // remove the objects from their parent relations
         //
-        final Set<Relation> relationsToBeChanged = primitivesToDelete.stream()
-                .flatMap(p -> p.referrers(Relation.class))
+        final Map<Relation, List<RelationMember>> newMembersByRelation = new LinkedHashMap<>();
+        removeFromParentRelations(primitivesToDelete, newMembersByRelation);
+        // If a relation doesn't have any members left, we probably ought to delete the relation as well.
+        final Set<Relation> additionalRelationsToDelete = newMembersByRelation.entrySet().stream()
+                .filter(e -> e.getValue().isEmpty())
+                .map(Entry::getKey)
                 .collect(Collectors.toSet());
-        final Set<Relation> additionalRelationsToDelete = new HashSet<>();
-        for (Relation cur : relationsToBeChanged) {
-            List<RelationMember> newMembers = cur.getMembers();
-            cur.getMembersFor(primitivesToDelete).forEach(newMembers::remove);
-            cmds.add(new ChangeMembersCommand(cur, newMembers));
-            // If we don't have any members, we probably ought to delete the relation as well.
-            if (newMembers.isEmpty()) {
-                additionalRelationsToDelete.add(cur);
-            }
-        }
-
 
         // get a confirmation that the objects to delete can be removed from their parent relations
         //
@@ -484,9 +478,14 @@ public class DeleteCommand extends Command {
             if (!references.isEmpty() && !callback.confirmDeletionFromRelation(references, pairedRelations)) {
                 return null;
             }
-            pairedRelations.stream().filter(pair -> Boolean.TRUE.equals(pair.b)).map(pair -> pair.a)
-                    .forEach(primitivesToDelete::add);
+            final Set<Relation> emptyRelationsToDelete = pairedRelations.stream()
+                    .filter(pair -> Boolean.TRUE.equals(pair.b)).map(pair -> pair.a)
+                    .collect(Collectors.toSet());
+            primitivesToDelete.addAll(emptyRelationsToDelete);
+            // the deleted empty relations must be removed from their own parent relations, too
+            removeFromParentRelations(emptyRelationsToDelete, newMembersByRelation);
         }
+        newMembersByRelation.forEach((relation, newMembers) -> cmds.add(new ChangeMembersCommand(relation, newMembers)));
 
         // build the delete command
         //
@@ -495,6 +494,23 @@ public class DeleteCommand extends Command {
         }
 
         return SequenceCommand.wrapIfNeeded(tr("Delete"), cmds);
+    }
+
+    /**
+     * Removes the given primitives from the member lists of their parent relations. The new member lists are collected
+     * in {@code newMembersByRelation}, so that each relation gets only one list even if it is changed in several steps.
+     * @param deleted the primitives to remove
+     * @param newMembersByRelation the new member list of each changed relation
+     */
+    private static void removeFromParentRelations(Set<? extends OsmPrimitive> deleted,
+            Map<Relation, List<RelationMember>> newMembersByRelation) {
+        Set<Relation> parents = deleted.stream()
+                .flatMap(p -> p.referrers(Relation.class))
+                .collect(Collectors.toSet());
+        for (Relation parent : parents) {
+            newMembersByRelation.computeIfAbsent(parent, Relation::getMembers)
+                    .removeIf(member -> deleted.contains(member.getMember()));
+        }
     }
 
     /**
