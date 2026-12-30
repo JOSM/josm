@@ -506,6 +506,8 @@ public final class DataSet implements OsmData<OsmPrimitive, Node, Way, Relation>
      *
      * @param primitive the primitive.
      * @throws IllegalStateException if the dataset is read-only
+     * @throws DataIntegrityProblemException if the primitive cannot be part of this dataset, for example because it refers to
+     * a deleted primitive or to one of another dataset. The dataset is not changed in this case.
      */
     @Override
     public void addPrimitive(OsmPrimitive primitive) {
@@ -517,8 +519,17 @@ public final class DataSet implements OsmData<OsmPrimitive, Node, Way, Relation>
                         tr("Unable to add primitive {0} to the dataset because it is already included", primitive.toString()),
                         null, primitive);
 
+            final boolean hadNoDataSet = primitive.getDataSet() == null;
+            try {
+                primitive.setDataset(this);
+            } catch (DataIntegrityProblemException e) {
+                // A rejected primitive must not refer to a dataset that does not contain it
+                if (hadNoDataSet) {
+                    primitive.setDataset(null);
+                }
+                throw e;
+            }
             allPrimitives.add(primitive);
-            primitive.setDataset(this);
             primitive.updatePosition(); // Set cached bbox for way and relation (required for reindexWay and reindexRelation to work properly)
             store.addPrimitive(primitive);
             firePrimitivesAdded(Collections.singletonList(primitive), false);

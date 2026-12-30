@@ -4,10 +4,14 @@ package org.openstreetmap.josm.data.osm;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -314,6 +318,74 @@ class DataSetTest {
         new DataSet().mergeFrom(ds);
     }
 
+    private static void assertRejected(DataSet ds, OsmPrimitive primitive) {
+        final Collection<OsmPrimitive> before = new HashSet<>(ds.allPrimitives());
+        assertThrows(DataIntegrityProblemException.class, () -> ds.addPrimitive(primitive));
+        assertNull(primitive.getDataSet());
+        assertNull(ds.getPrimitiveById(primitive));
+        assertEquals(before, new HashSet<>(ds.allPrimitives()));
+    }
+
+    /**
+     * Non-regression test for ticket #14958.
+     * A rejected way must not stay in the dataset, where it is missing in the spatial index.
+     */
+    @Test
+    void testTicket14958() {
+        final DataSet ds = new DataSet();
+        final Node n1 = new Node(new LatLon(1, 1));
+        final Node n2 = new Node(new LatLon(2, 2));
+        ds.addPrimitive(n1);
+        ds.addPrimitive(n2);
+        n2.setDeleted(true);
+        final Way deletedNode = TestUtils.newWay("", n1, n2);
+        assertRejected(ds, deletedNode);
+        final Way foreignNode = TestUtils.newWay("", n1, new Node(new LatLon(3, 3)));
+        assertRejected(ds, foreignNode);
+
+        assertTrue(n1.getReferrers().isEmpty());
+        n1.setCoor(new LatLon(50, 50));
+        assertEquals(new LatLon(50, 50), n1.getCoor());
+
+        // the way can be added once the problem is solved
+        n2.setDeleted(false);
+        ds.addPrimitive(deletedNode);
+        assertTrue(ds.containsWay(deletedNode));
+        n1.setCoor(new LatLon(10, 10));
+        assertTrue(ds.containsWay(deletedNode));
+    }
+
+    /**
+     * Checks that rejected nodes and relations are not added to the dataset.
+     */
+    @Test
+    void testAddPrimitiveRejected() {
+        final DataSet ds = new DataSet();
+        final Node node = new Node();
+        assertRejected(ds, node);
+        node.setCoor(new LatLon(1, 1));
+        final Relation relation = TestUtils.newRelation("", new RelationMember("", node));
+        assertRejected(ds, relation);
+        ds.addPrimitive(node);
+        ds.addPrimitive(relation);
+        assertEquals(2, ds.allPrimitives().size());
+    }
+
+    /**
+     * Checks that a primitive of another dataset stays there if it is rejected.
+     */
+    @Test
+    void testAddPrimitiveOfOtherDataSet() {
+        final DataSet other = new DataSet();
+        final Node node = new Node(new LatLon(1, 1));
+        other.addPrimitive(node);
+        final DataSet ds = new DataSet();
+        assertThrows(DataIntegrityProblemException.class, () -> ds.addPrimitive(node));
+        assertSame(other, node.getDataSet());
+        assertTrue(ds.allPrimitives().isEmpty());
+        assertTrue(other.containsNode(node));
+    }
+
     /**
      * Checks that a read-only dataset can be cloned.
      */
@@ -336,5 +408,36 @@ class DataSetTest {
 
         assertEquals(4, copy.allPrimitives().size());
         assertTrue(copy.isLocked());
+    }
+
+    private static Node addNodeWithoutCoordinates(DataSet ds) {
+        final Node node = new Node(1); // incomplete, so it is accepted
+        ds.addPrimitive(node);
+        node.setIncomplete(false);
+        return node;
+    }
+
+    /**
+     * Checks that a node without coordinates can be removed.
+     */
+    @Test
+    void testRemoveNodeWithoutCoordinates() {
+        final DataSet ds = new DataSet();
+        final Node node = addNodeWithoutCoordinates(ds);
+        ds.removePrimitive(node);
+        assertNull(node.getDataSet());
+        assertTrue(ds.allPrimitives().isEmpty());
+    }
+
+    /**
+     * Checks that a dataset with a node without coordinates can be cleared.
+     */
+    @Test
+    void testClearNodeWithoutCoordinates() {
+        final DataSet ds = new DataSet();
+        final Node node = addNodeWithoutCoordinates(ds);
+        ds.clear();
+        assertNull(node.getDataSet());
+        assertTrue(ds.allPrimitives().isEmpty());
     }
 }
