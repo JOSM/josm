@@ -47,7 +47,7 @@ import org.openstreetmap.josm.tools.Utils;
 @BasicPreferences
 @Main
 @Projection
-@Territories
+@Territories(Territories.Initialize.ALL)
 class JoinAreasActionTest {
     /**
      * Non-regression test for bug #9599.
