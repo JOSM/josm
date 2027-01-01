@@ -59,6 +59,47 @@ class Tag2LinkTest {
     }
 
     /**
+     * Spaces must not be encoded as {@code +}, which is only valid in the query part of a URL.
+     */
+    @Test
+    void testSpaceInPath() {
+        if (!Tag2Link.wikidataRules.containsKey("subject:wikipedia")) {
+            this.testInitialize();
+        }
+        Tag2Link.getLinksForTag("subject:wikipedia", "en:Foo Bar", this::addLink);
+        checkLinks("Open wikipedia.org // https://wikipedia.org/wiki/en%3AFoo%20Bar");
+    }
+
+    /**
+     * A value which is a URL must not be encoded again.
+     */
+    @Test
+    void testValueIsUrl() {
+        if (!Tag2Link.wikidataRules.containsKey("contact:booking")) {
+            this.testInitialize();
+        }
+        Tag2Link.getLinksForTag("contact:booking", "https://www.booking.com/hotel/hu/foo.html", this::addLink);
+        checkLinks("Open booking.com // https://www.booking.com/hotel/hu/foo.html");
+        links.clear();
+        Tag2Link.getLinksForTag("contact:facebook", "https://www.facebook.com/profile.php?id=123", this::addLink);
+        checkLinks("Open facebook.com // https://www.facebook.com/profile.php?id=123",
+                "Open unavatar.now.sh // https://unavatar.now.sh/facebook/profile.php?id=123",
+                "Open messenger.com // https://www.messenger.com/t/profile.php?id=123");
+    }
+
+    /**
+     * Non-regression test for ticket #24841: a {@code +} in the value must be encoded.
+     */
+    @Test
+    void testTicket24841() {
+        if (!Tag2Link.wikidataRules.containsKey("opening_hours")) {
+            this.testInitialize();
+        }
+        Tag2Link.getLinksForTag("opening_hours", "Mo-Fr 10:00+", this::addLink);
+        checkLinks("Open openingh.openstreetmap.de // https://openingh.openstreetmap.de/evaluation_tool/?EXP=Mo-Fr%2010%3A00%2B");
+    }
+
+    /**
      * Unit test of function {@link Tag2Link#getLinksForTag}.
      */
     @Test

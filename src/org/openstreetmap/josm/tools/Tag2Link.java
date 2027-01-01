@@ -214,15 +214,18 @@ public final class Tag2Link {
         if (!formatterUrls.isEmpty()) {
             final String formattedValue = valueFormatter.getOrDefault(key, x -> x).apply(value);
 
-            final String urlKey = Utils.encodeUrl(formatterUrls.stream().map(urlFormatter -> PATTERN_DOLLAR_ONE.matcher(urlFormatter)
+            final String urlKey = formatterUrls.stream().map(urlFormatter -> PATTERN_DOLLAR_ONE.matcher(urlFormatter)
                             .replaceAll(Matcher.quoteReplacement("(.*)"))).map(PatternUtils::compile)
-                            .map(pattern -> pattern.matcher(value)).filter(Matcher::matches)
-                            .map(matcher -> matcher.group(1)).findFirst().orElse(formattedValue));
+                    .map(pattern -> pattern.matcher(value)).filter(Matcher::matches)
+                    .map(matcher -> matcher.group(1)).findFirst()
+                    // Encode plain values only, the part of a URL is encoded already.
+                    // URLEncoder encodes a space as +, which is not valid in the path of a URL.
+                    .orElseGet(() -> Utils.encodeUrl(formattedValue).replace("+", "%20"));
 
             formatterUrls.forEach(urlFormatter -> {
                 // Check if the current value matches the formatter pattern -- some keys can take a full url or a key for
                 // the formatter. Example: https://wiki.openstreetmap.org/wiki/Key:contact:facebook
-                final String url = PATTERN_DOLLAR_ONE.matcher(urlFormatter).replaceAll(urlKey);
+                final String url = PATTERN_DOLLAR_ONE.matcher(urlFormatter).replaceAll(Matcher.quoteReplacement(urlKey));
                 linkConsumer.acceptLink(getLinkName(url, key), url, imageResource.get());
             });
         }
